@@ -1,0 +1,18 @@
+/* src/Layout/Shell/Shell.css */
+.shell-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.flex-body {
+  display: flex;
+  flex: 1; /* Takes up remaining height after TopNav */
+}
+
+.content-area {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  background-color: rgb(52, 14, 52); /* Matches dark theme */
+}

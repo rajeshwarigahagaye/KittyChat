@@ -1,0 +1,37 @@
+.search-wrap { width: 100%; margin: 1.5rem; color: black;}
+.search { display: flex; }
+.searchTerm {
+  width: 100%;
+  background: #faf8fb;
+  margin-left: 8rem;
+  border: 3px solid  #340E34;
+  border-right: none;
+  padding: .6rem;
+  height: 34px;
+  border-radius: 5px 0 0 5px;
+  outline: none;
+}
+.searchButton {
+  width: 4rem;
+  font-size:x-large;
+  height: 2.5rem;
+  box-shadow: .2px .3px .3px .8px  black ;
+  background:  #fcfafc;
+  color: #340E34;
+  border-radius: 0 5px 5px 0;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: .1s ease-in-out ;
+}
+
+.searchButton:hover{
+  border: 2px solid #340E34;
+}
+.search input{
+  color: black;
+  height: 2.5rem;
+  font-size: 16px;
+  
+}

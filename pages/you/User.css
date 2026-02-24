@@ -1,0 +1,204 @@
+.login-prompt {
+    text-align: center;
+    margin-top: 50px;
+    padding: 20px;
+    border: 1px dashed #ccc;
+    border-radius: 8px;
+}
+
+.auth-actions {
+    margin-top: 20px;
+}
+
+.logout-btn {
+    background-color: #ff4757;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.2s;
+    width: 100%;
+}
+
+.logout-btn:hover {
+    background-color: #e84118;
+}
+
+.loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+    font-weight: bold;
+}
+
+/* Container for the entire profile */
+.profile-container {
+    max-width: 900px;
+    min-height: 100vh;
+    margin: 2rem auto;
+    background-color: #f9f9f9;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    font-family: 'Inter', -apple-system, sans-serif;
+}
+
+/* Header & Banner */
+.profile-header {
+    background: #fff;
+    position: relative;
+    padding-bottom: 1rem;
+}
+
+.profile-banner {
+    height: 160px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Avatar and Name Section */
+.profile-main-info {
+    display: flex;
+    align-items: flex-end;
+    padding: 0 2rem;
+    margin-top: -60px;
+}
+
+.profile-avatar img {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 5px solid #fff;
+    object-fit: cover;
+    background-color: #eee;
+}
+
+.profile-text {
+    margin-left: 1.5rem;
+    padding-bottom: 0.5rem;
+}
+
+.profile-text h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    color: #2d3436;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.role {
+    margin: 0.2rem 0 0;
+    color: #636e72;
+    font-weight: 500;
+}
+
+/* Activity Section */
+.activity-section {
+    padding: 0 2rem;
+    margin-top: 1rem;
+}
+
+/* Content Grid */
+.profile-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    padding: 2rem;
+}
+
+.profile-card {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 10px;
+    border: 1px solid #e1e4e8;
+}
+
+.profile-card h3 {
+    margin-top: 0;
+    font-size: 1.1rem;
+    color: #2d3436;
+    border-bottom: 2px solid #f1f1f1;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Contact Info Card */
+.contact-info-card {
+    background: white;
+    border: 2px solid #340E34;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    box-shadow: 0 2px 8px rgba(52, 14, 52, 0.1);
+}
+
+.contact-info-card h3 {
+    margin: 0 0 1rem 0;
+    color: #340E34;
+    font-size: 1.1rem;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 0.5rem;
+}
+
+.contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.contact-details p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: #636e72;
+}
+
+/* Stats Section */
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid #f9f9f9;
+}
+
+.stat-item:last-child {
+    border-bottom: none;
+}
+
+.stat-item span {
+    color: #636e72;
+    font-size: 0.9rem;
+}
+
+.stat-item strong {
+    color: #2d3436;
+    font-size: 1.1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .profile-main-info {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-top: -70px;
+    }
+    
+    .profile-text {
+        margin-left: 0;
+        margin-top: 1rem;
+    }
+
+    .activity-section {
+        padding: 0 1rem;
+    }
+}

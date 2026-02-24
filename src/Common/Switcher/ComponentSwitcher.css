@@ -1,0 +1,71 @@
+.image {
+    height: 2.6rem;
+    width: 2.6rem;
+    border-radius: 25px;
+}
+
+.buttons {
+    cursor: pointer;
+    top: 5.4rem;
+    left: 1rem;
+    justify-content: center;
+    width: 90%;
+    max-width: 100%;
+    display: inline-flex;
+    flex-direction: row;
+    position: relative;
+    padding: .5rem;
+    border-radius: 10px;
+    border: 1px solid snow;
+    background:  rgb(67, 16, 67);
+}
+
+button {
+    position: relative;
+    text-align: center;
+    cursor: pointer;
+    left: .1rem;
+    z-index: 2;
+    border-radius: 15px;
+    margin-left: .5rem;
+    height: 2.66rem;
+    max-height: auto;
+    width: 10rem;
+    font-weight: 600;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+    color:white;
+    background:  rgb(110, 56, 120);
+}
+
+.c1 {
+    cursor: pointer;
+    position: absolute;
+    text-align: center;
+    outline: 1px solid white;
+    height: 2.6rem;
+    border-radius: 50%;
+    object-fit: cover;
+    color: rgb(44, 14, 55);
+    display: flex;
+    flex-wrap: wrap;
+    top: 0;
+    width: 2.6rem;
+    background: #6c196c;
+}
+
+/* Gallery container */
+.contentImg {
+    margin-top: 3.50rem;
+    position: absolute;
+    box-sizing: border-box;
+   
+    background-color: #340E34;
+    background-repeat: no-repeat;
+    border-radius: 20px;
+    min-height: 70vh;
+    max-height: auto;
+    width: 100%;
+    max-width: 110%;
+    overflow-y: auto;
+    overflow-x: hidden;
+}

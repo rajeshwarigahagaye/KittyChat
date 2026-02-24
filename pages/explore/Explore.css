@@ -1,0 +1,137 @@
+.searchbar{
+  width: 85%;
+}
+.page {
+  padding: 20px 16px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color:rgb(52, 14, 52);
+}
+.explore-page {
+  padding: 10px 16px;
+  max-width: 60%;
+  border-radius: 25px;
+  background-color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Header Section */
+.explore-header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.date-text {
+  font-size: 14px;
+  color: #0f0f0f;
+  margin: 0 0 8px 0;
+}
+
+.main-title {
+  font-size: 36px;
+  font-weight: 600;
+  color: black;
+  margin: 0;
+}
+
+/* Pinterest-style Masonry Grid Layout */
+.explore-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-count: 3;
+  column-gap: 16px;
+  padding: 0 16px;
+}
+
+/* Individual Cards */
+.explore-card {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  flex: 0 1 calc(33.333% - 16px);
+  margin-bottom: 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  break-inside: avoid;
+  background-color: #efefef;
+}
+
+.explore-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.explore-card:hover .card-overlay {
+  opacity: 1;
+}
+
+/* Image Styling */
+.explore-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+/* Text Overlay Styling */
+.card-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.4) 50%, transparent 100%);
+  color: var(--text-white);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text-white);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* Responsive for Tablets */
+@media (max-width: 1200px) {
+  .explore-grid {
+    column-count: 3;
+  }
+}
+
+@media (max-width: 900px) {
+  .explore-grid {
+    column-count: 2;
+    padding: 0 8px;
+  }
+  
+  .explore-page {
+    padding: 16px 8px;
+  }
+}
+
+/* Responsive for Mobile */
+@media (max-width: 600px) {
+  .explore-grid {
+    column-count: 2;
+    column-gap: 8px;
+    padding: 0;
+  }
+  
+  .explore-card {
+    margin-bottom: 8px;
+    border-radius: 12px;
+  }
+  
+  .main-title {
+    font-size: 28px;
+  }
+}

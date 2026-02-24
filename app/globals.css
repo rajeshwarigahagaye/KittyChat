@@ -1,0 +1,33 @@
+@import "../src/index.css";
+@import "../src/App.css";
+@import "../src/Layout/TopNav/TopNav.css";
+@import "../src/Layout/SideBar/SideBar.css";
+@import "../src/Common/Search/Search.css";
+@import "../src/Common/Switcher/ComponentSwitcher.css";
+@import "../src/Common/Switcher/MainContent.css";
+@import "../pages/create/Create.css";
+@import "../pages/notification/Notification.css";
+@import "../pages/you/User.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* globals.css */
+
+/* Shrinks the close button "box" in the Clerk Modal */
+.cl-modalCloseButton {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+/* Shrinks the actual X icon */
+.cl-modalCloseButton svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+/* Forces the modal to use Geist */
+.cl-rootBox {
+  font-family: var(--font-geist-sans) !important;
+}

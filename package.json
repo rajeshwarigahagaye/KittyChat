@@ -1,0 +1,46 @@
+{
+  "name": "kitty",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^6.37.3",
+    "@clerk/themes": "^2.4.52",
+    "@libsql/client": "^0.8.0",
+    "@prisma/adapter-libsql": "^7.4.1",
+    "@prisma/client": "^7.4.1",
+    "@reduxjs/toolkit": "^2.11.2",
+    "axios": "^1.13.5",
+    "emoji-picker-react": "^4.12.0",
+    "geist": "^1.7.0",
+    "lucide-react": "^0.468.0",
+    "next": "^16.1.6",
+    "prisma": "^7.4.1",
+    "pusher": "^5.3.2",
+    "pusher-js": "^8.4.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-icons": "^5.5.0",
+    "react-redux": "^9.2.0",
+    "svix": "^1.85.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.0",
+    "@types/react": "^18.2.66",
+    "@types/react-dom": "^18.2.22",
+    "autoprefixer": "^10.4.24",
+    "dotenv": "^17.3.1",
+    "eslint": "^4.1.1",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.1",
+    "typescript": "5.9.3"
+  }
+}
