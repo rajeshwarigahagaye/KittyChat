@@ -1,5 +1,5 @@
 "use client";
-import Explore from "../../pages/explore/Explore";
+import Explore from "../../_pages/explore/Explore";
 
 
 

@@ -5,9 +5,9 @@
 @import "../src/Common/Search/Search.css";
 @import "../src/Common/Switcher/ComponentSwitcher.css";
 @import "../src/Common/Switcher/MainContent.css";
-@import "../pages/create/Create.css";
-@import "../pages/notification/Notification.css";
-@import "../pages/you/User.css";
+@import "../_pages/create/Create.css";
+@import "../_pages/notification/Notification.css";
+@import "../_pages/you/User.css";
 
 @tailwind base;
 @tailwind components;

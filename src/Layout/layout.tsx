@@ -40,37 +40,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
       </div>
     </ClerkProvider>
-    // <ClerkProvider
-    //   appearance={{
-    //     baseTheme: [dark, neobrutalism],
-    //     elements: {
-    //       // This shrinks the box around the 'X'
-    //       modalCloseButton: {
-    //         width: '24px',
-    //         height: '24px',
-    //         padding: '4px',
-    //       },
-    //       // This shrinks the actual 'X' icon
-    //       modalCloseButtonIcon: {
-    //         width: '12px',
-    //         height: '12px',
-    //       },
-    //       rootBox: { fontFamily: 'Geist Sans, sans-serif' }
-    //     }
-    //     socialButtonsBlockButtonText: {
-    //         color: 'white', // Forces the "Continue with Google" text to white
-    //         fontWeight: '600',
-    //       },
-    //       socialButtonsBlockButton: {
-    //         borderColor: '#444', // Optional: makes the button border subtler
-    //         '&:hover': {
-    //           backgroundColor: '#333',
-    //         }
-    //   }}
-    // >
-    //   <div className="min-h-screen bg-black text-white">
-    //     {children}
-    //   </div>
-    // </ClerkProvider>
+    
   )
 }

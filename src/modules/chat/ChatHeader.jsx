@@ -1,3 +1,4 @@
+"use client";
 import { MoreHorizontal, Phone, Video } from 'lucide-react';
 
 export default function ChatHeader({ name, image }) {

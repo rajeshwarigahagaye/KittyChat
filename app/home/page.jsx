@@ -1,5 +1,5 @@
 "use client";
-import Home from "../../pages/home/Home";
+import Home from "../../_pages/home/Home";
 
 
 export default function Page() {
