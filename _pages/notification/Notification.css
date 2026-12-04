@@ -1,102 +1,81 @@
-.notif-container {
-    max-width: 600px;
-    margin: 20px auto;
-    background: #ffffff;
-    /* Use #202c33 for Dark Mode */
-    border-radius: 16px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-    color: #333;
+.notification-screen {
+  min-height: calc(100dvh - 4.5rem);
 }
 
-.notif-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px;
-    border-bottom: 1px solid #efefef;
+.kitty-notifications {
+  width: min(100%, 980px);
+  min-height: calc(100dvh - 8rem);
+  margin: 0 auto;
+  padding: clamp(0.5rem, 3vw, 2rem);
+  color: var(--text-primary);
 }
 
-.notif-header h2 {
-    font-size: 1.2rem;
-    font-weight: 700;
+.kitty-notification-loading {
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
 }
 
-.mark-all-btn {
-    background: none;
-    border: none;
-    color: #0076d3;
-    font-weight: 600;
-    cursor: pointer;
-    font-size: 0.9rem;
+.kitty-notification-header {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: -0.5rem 0 1.2rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
 }
 
-.notif-item {
-    display: flex;
-    align-items: center;
-    padding: 15px 20px;
-    cursor: pointer;
-    position: relative;
-    transition: background 0.2s;
+.kitty-notification-eyebrow { color: var(--accent-strong); font-size: 0.7rem; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; }
+.kitty-notification-header h1 { margin: 0.25rem 0 0; font-size: clamp(1.5rem, 4vw, 2rem); }
+.kitty-notification-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.kitty-notification-actions button { min-height: 2.45rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0 0.8rem; border: 1px solid var(--border); border-radius: 0.75rem; color: var(--accent-strong); background: var(--surface); font-size: 0.75rem; font-weight: 650; cursor: pointer; }
+.kitty-notification-actions button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.kitty-notification-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+.kitty-notification-actions .kitty-notification-clear { color: var(--danger); }
+.kitty-notification-list { padding: 0.8rem 0; }
+.kitty-notification-section-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.kitty-notification-section-title h2 { margin: 0; font-size: 1rem; }
+.kitty-notification-section-title span { color: var(--accent-strong); font-size: 0.72rem; font-weight: 700; }
+
+.kitty-notification-item {
+  min-height: 86px;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.8rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0.75rem;
+  transition: background-color 140ms ease;
 }
 
-.notif-item:hover {
-    background-color: #f8f9fa;
-}
+.kitty-notification-item:hover { background: var(--surface-hover); }
+.kitty-notification-item.unread { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.kitty-notification-avatar, .kitty-notification-icon { width: 52px; height: 52px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; object-fit: cover; background: var(--accent-soft); color: var(--accent-strong); }
+.kitty-notification-icon.like { color: #d34b6e; background: color-mix(in srgb, #d34b6e 12%, var(--surface)); }
+.kitty-notification-icon.comment { color: var(--accent-strong); }
+.kitty-notification-icon.follow { color: var(--accent-secondary); background: color-mix(in srgb, var(--accent-secondary) 12%, var(--surface)); }
+.kitty-notification-copy { display: grid; flex: 1; gap: 0.35rem; padding: 0; border: 0; color: var(--text-primary); background: transparent; text-align: left; cursor: pointer; }
+.kitty-notification-copy > span { font-size: 0.85rem; line-height: 1.45; }
+.kitty-notification-copy strong { font-weight: 750; }
+.kitty-notification-copy time { color: var(--text-secondary); font-size: 0.72rem; }
+.kitty-notification-dot { width: 0.5rem; height: 0.5rem; flex: 0 0 auto; border-radius: 50%; background: var(--accent); }
+.kitty-notification-dismiss { width: 2rem; height: 2rem; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--text-secondary); background: transparent; cursor: pointer; }
+.kitty-notification-dismiss:hover { color: var(--text-primary); background: var(--surface-hover); }
+.kitty-notification-empty { min-height: 300px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--accent); text-align: center; }
+.kitty-notification-empty h2 { margin: 0.8rem 0 0.25rem; color: var(--text-primary); font-size: 1.1rem; }
+.kitty-notification-empty p { margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
 
-.notif-item.unread {
-    background-color: #f0f7ff;
-}
-
-.notif-icon-wrapper {
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 15px;
-    background: #f0f0f0;
-    font-size: 1.2rem;
-}
-
-/* Icon Specific Colors */
-.icon-like {
-    color: #e60023;
-}
-
-.icon-comment {
-    color: #00a884;
-}
-
-.icon-follow {
-    color: #0076d3;
-}
-
-.icon-alert {
-    color: #ff9800;
-}
-
-.notif-content {
-    flex: 1;
-}
-
-.notif-content p {
-    margin: 0;
-    font-size: 0.95rem;
-    line-height: 1.4;
-}
-
-.notif-time {
-    font-size: 0.8rem;
-    color: #8696a0;
-}
-
-.unread-dot {
-    width: 10px;
-    height: 10px;
-    background-color: #0076d3;
-    /* Pinterest blue or WhatsApp green */
-    border-radius: 50%;
-    margin-left: 10px;
+@media (max-width: 640px) {
+  .kitty-notifications { padding: 0.5rem; }
+  .kitty-notification-header { align-items: flex-start; flex-direction: column; }
+  .kitty-notification-actions { width: 100%; justify-content: flex-start; }
+  .kitty-notification-actions button { flex: 1; }
+  .kitty-notification-item { gap: 0.6rem; padding: 0.65rem 0.35rem; }
+  .kitty-notification-avatar, .kitty-notification-icon { width: 44px; height: 44px; }
 }

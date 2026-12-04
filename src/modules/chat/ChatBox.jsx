@@ -59,7 +59,7 @@ export default function ChatBox({ conversationId, initialMessages = [] }) {
         <input 
           className="border p-2 w-full rounded focus:outline-none focus:ring-2 focus:ring-blue-500" 
           value={value} 
-          placeholder="Type a message..."
+          aria-label="Type a message"
           onChange={(e) => setValue(e.target.value)} 
           onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
         />

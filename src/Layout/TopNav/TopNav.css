@@ -1,17 +1,24 @@
 .login-button {
-  background: rgb(52, 14, 52);
-  color: rgb(255, 255, 255);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #fff;
   font-weight: 700;
-  text-transform: uppercase;
-  border: #671f94 2px solid;
+  border: 1px solid transparent;
   cursor: pointer;
   margin-right: 1rem;
-  transition: all 0.1s ease;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 24%, transparent);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+}
+
+.login-button:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 30%, transparent);
+  transform: translateY(-1px);
 }
 
 .login-button:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px 0px #6c47ff;
+  transform: scale(0.97);
 }
 
 .top-nav-container {
@@ -19,10 +26,149 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
- 
-  background: #ffffff;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 0.5rem 1rem 0.5rem 8rem;
+  position: relative;
+  z-index: 1000;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--text-primary) 5%, transparent);
+  backdrop-filter: blur(16px);
+  overflow-x: clip;
+  overflow-y: visible;
 }
-.searchbar{
-    width: 85%;
 
+.searchbar {
+  flex: 1;
+  min-width: 0;
+  width: min(100%, 38rem);
+}
+
+.auth-section {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.signup-button {
+  background: var(--surface);
+  color: var(--accent-strong);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.signup-button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.signup-button:active {
+  transform: scale(0.97);
+}
+
+.user-button-wrap {
+  display: flex;
+  flex-shrink: 0;
+  margin-right: 1rem;
+}
+
+.user-button-wrap img {
+  max-width: none;
+}
+
+.mobile-menu-toggle,
+.mobile-brand {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .top-nav-container {
+    gap: 0.5rem;
+    padding: 0.5rem;
+    z-index: 1004;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .searchbar {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+    flex: 0 0 2.75rem;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.8rem;
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    cursor: pointer;
+  }
+
+  .mobile-brand {
+    display: block;
+    flex: 0 0 2.75rem;
+    width: 2.75rem;
+    height: 2.3rem;
+  }
+
+  .mobile-brand img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .login-button,
+  .signup-button {
+    padding: 0.45rem 0.55rem;
+    margin: 0;
+    font-size: 0.75rem;
+  }
+
+  .user-button-wrap {
+    margin: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .top-nav-container {
+    gap: 0.25rem;
+    padding: 0.375rem;
+  }
+
+  .mobile-menu-toggle {
+    flex-basis: 2.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .mobile-brand {
+    flex-basis: 2.3rem;
+    width: 2.3rem;
+    height: 2rem;
+  }
+
+  .auth-section {
+    gap: 0.25rem;
+  }
+
+  .login-button,
+  .signup-button {
+    padding: 0.35rem 0.4rem;
+    font-size: 0.7rem;
+  }
 }

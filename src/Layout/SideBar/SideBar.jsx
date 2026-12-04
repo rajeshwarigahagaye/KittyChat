@@ -5,62 +5,69 @@ import { MdMessage } from "react-icons/md";
 import { MdNotifications } from "react-icons/md";
 import { IoMdCreate } from "react-icons/io";
 import Link from 'next/link';
+import Image from "next/image";
 import './SideBar.css';
 import { useUser } from "@clerk/nextjs";
+import { usePathname } from "next/navigation";
 
-import React, { useState } from "react";
 const iconsData = [
-    { name: 'Home', Component: FaHome, path: '/home' },
+    { name: 'Home', Component: FaHome, path: '/' },
     { name: 'Explore', Component: MdOutlineExplore, path: '/explore' },
     { name: 'Create', Component: IoMdCreate, path: '/create' },
     { name: 'Message', Component: MdMessage, path: '/message' },
     { name: 'Notifications', Component: MdNotifications, path: '/notification' },
     { name: 'User',  path: '/user', protected: true }
-
-
 ];
 
-export default function SideBar() {
+export default function SideBar({ isMobileMenuOpen, onNavigate }) {
     const { isSignedIn, user, isLoaded } = useUser(); 
-
-    
-    if (!isLoaded) return null;
-
+    const pathname = usePathname();
 
     return (
-        <>
-
-            <div className="sidebar">
-                <div className='head'>
-                    <div className="logo">
-                        <img src="/cat_Logo.jpeg" alt="kitty" />
-                    </div>
-                   <div className="nav1">
+        <aside className="sidebar">
+            {isMobileMenuOpen && (
+                <button
+                    type="button"
+                    className="sidebar-backdrop"
+                    aria-label="Close navigation menu"
+                    onClick={onNavigate}
+                />
+            )}
+            <div className={`head${isMobileMenuOpen ? ' is-open' : ''}`}>
+                <Link className="logo" href="/" aria-label="Kitty home" onClick={onNavigate}>
+                    <Image src="/cat_Logo.jpeg" alt="Kitty" width={104} height={86} priority />
+                </Link>
+                <nav className="nav1" id="mobile-navigation" aria-label="Main navigation">
                     {iconsData.map((iconInfo) => {
-                        // 3. Logic: Hide protected icons if NOT signed in
-                        if (iconInfo.protected && !isSignedIn) return null;
+                        if (iconInfo.protected && (!isLoaded || !isSignedIn)) return null;
 
                         return (
-                            <div id="nav" key={iconInfo.name}>
-                                <Link href={iconInfo.path} aria-label={iconInfo.name}>
-                                    {iconInfo.name === 'User' ? (
-                                        <img 
-                                            src={user?.imageUrl} 
-                                            alt="Profile" 
-                                            className="sidebar-profile-img"
-                                        />
-                                    ) : (
-                                        <iconInfo.Component size={38} />
-                                    )}
-                                </Link>
-                            </div>
+                            <Link
+                                className="nav-item"
+                                href={iconInfo.path}
+                                aria-label={iconInfo.name}
+                                aria-current={pathname === iconInfo.path ? "page" : undefined}
+                                key={iconInfo.name}
+                                onClick={onNavigate}
+                            >
+                                {iconInfo.name === 'User' ? (
+                                    <Image
+                                        src={user?.imageUrl || "/cat_Logo.jpeg"}
+                                        alt="Profile"
+                                        className="sidebar-profile-img"
+                                        width={38}
+                                        height={38}
+                                        unoptimized
+                                    />
+                                ) : (
+                                    <iconInfo.Component size={38} aria-hidden="true" />
+                                )}
+                                <span className="nav-label">{iconInfo.name}</span>
+                            </Link>
                         );
                     })}
-                </div>
-
-                </div>
-
+                </nav>
             </div>
-        </>
+        </aside>
     )
 }

@@ -70,7 +70,7 @@ export async function DELETE(req) {
   }
 }
 
-export async function GET(req) {
+export async function GET() {
   try {
     const { userId } = await auth();
     

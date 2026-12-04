@@ -3,7 +3,7 @@ import PinterestGallery from '../components/PinterestGallery';
 const Squirrels = [
     {
         Sid: 501,
-        imageurl: 'http://i.pinimg.com/736x/4d/c8/b0/4dc8b0db5e2aa889c26002bf5dca6219.jpg'
+        imageurl: 'https://i.pinimg.com/736x/4d/c8/b0/4dc8b0db5e2aa889c26002bf5dca6219.jpg'
     },
     {
         Sid: 502,

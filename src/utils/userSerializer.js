@@ -3,6 +3,14 @@
  * for localStorage storage
  */
 
+const hasLocalStorage = () => {
+  try {
+    return typeof globalThis !== 'undefined' && !!globalThis.localStorage;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Serializes a User object with complex nested data into clean JSON
  * @param {Object} user - User object to serialize
@@ -185,16 +193,20 @@ const isISODateString = (str) => {
  */
 export const setTokens = (tokens) => {
   try {
+    if (!hasLocalStorage()) return null;
+
     const serializedTokens = {
       ...tokens,
       user: tokens.user ? JSON.parse(serializeUser(tokens.user)) : null,
       expiresAt: tokens.expiresAt instanceof Date ? tokens.expiresAt.toISOString() : tokens.expiresAt
     };
     
-    localStorage.setItem('tokens', JSON.stringify(serializedTokens));
+    globalThis.localStorage.setItem('tokens', JSON.stringify(serializedTokens));
     console.log('Tokens saved to localStorage:', serializedTokens);
+    return serializedTokens;
   } catch (error) {
     console.error('Error saving tokens to localStorage:', error);
+    return null;
   }
 };
 
@@ -204,7 +216,9 @@ export const setTokens = (tokens) => {
  */
 export const getTokens = () => {
   try {
-    const tokensJson = localStorage.getItem('tokens');
+    if (!hasLocalStorage()) return null;
+
+    const tokensJson = globalThis.localStorage.getItem('tokens');
     if (!tokensJson) return null;
     
     const tokens = JSON.parse(tokensJson);

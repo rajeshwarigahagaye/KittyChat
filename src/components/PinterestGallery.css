@@ -9,8 +9,10 @@
 }
 
 .gallery-card {
+  position: relative;
   display: inline-block;
   width: 90%;
+  aspect-ratio: 4 / 5;
   margin-bottom: 16px;
   border-radius: 16px;
   overflow: hidden;
@@ -27,9 +29,6 @@
 }
 
 .gallery-image {
-  width: 100%;
-  height: auto;
-  display: block;
   object-fit: cover;
 }
 

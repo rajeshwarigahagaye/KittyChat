@@ -1,86 +1,128 @@
+.sidebar {
+  flex: 0 0 8rem;
+  width: 8rem;
+}
 
 .head {
-        
-    flex-direction: column;
-    position: fixed;
-    z-index: 1002;
-    top: 0;
-    background: #511651;
-    padding: 1.3rem;
-    width: 8rem;
-    height: 100vh;
-    box-shadow: 0px 0px 8px rgba(0, 0, 0, 0.932);
-    font-size: 2rem;
+  position: fixed;
+  z-index: 1002;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 8rem;
+  height: 100dvh;
+  padding: 1rem;
+  background: linear-gradient(180deg, var(--sidebar-start), var(--sidebar-end));
+  box-shadow: 0 12px 32px rgba(31, 12, 38, 0.22);
 }
 
-.nav1 {
-
-    position: fixed;
-    top: 8rem;
-    left: 1.5rem;
-
-
-}
-
-#nav {
-
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    align-items:center;
-    width: 3.5rem;
-    height:3.5rem;
-    padding: .9rem;
-    margin:.3rem;
-    
-}
-
-#nav:hover {
-    transition: all .45s ease-in-out;
-    align-items: center;
-    justify-content:center;
-    background: rgba(42, 22, 46, 0.773);
-    border-radius: 20%;
-}
-
-.sidebar-profile-img {
-   object-fit:cover;
-    margin:0;
-    padding:0;
-    border-radius: 50%; /* Makes it circular */
-}
-
-.nav-item:hover .sidebar-profile-img {
-    border-color: #ffffff; /* Adds a highlight on hover */
-}
-
-/* Default icon color */
-#nav a {
-    color:white;
-    /* Slightly faded white */
-    transition: color 0.3s ease;
-}
-
-/* Color when icon is clicked/active */
-.active-icon a {
-    color: #ffffff !important;
-    /* Pure white */
-}
-
-/* Optional hover effect */
-#nav a:hover {
-   color: white;
-    /* Purple glow like your screenshot theme */
+.logo {
+  display: block;
+  position: relative;
+  width: 6.5rem;
+  height: 5.4rem;
 }
 
 .logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nav1 {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  min-height: 3.5rem;
+  border-radius: 0.75rem;
+  color: #fff;
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.nav-item:hover,
+.nav-item:focus-visible,
+.nav-item[aria-current="page"] {
+  background: rgba(42, 22, 46, 0.773);
+  transform: translateX(2px);
+}
+
+.nav-label,
+.sidebar-backdrop {
+  display: none;
+}
+
+.sidebar-profile-img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    flex: 0 0 0;
+    width: 0;
+  }
+
+  .head {
+    top: 4.5rem;
+    width: min(18rem, 85vw);
+    height: calc(100dvh - 4.5rem);
+    align-items: stretch;
+    padding: 1rem;
+    visibility: hidden;
+    transform: translateX(-105%);
+    transition: transform 0.2s ease;
+    box-shadow: none;
+  }
+
+  .head.is-open {
+    visibility: visible;
+    transform: translateX(0);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .head .logo {
+    display: none;
+  }
+
+  .nav1 {
+    margin: 0;
+    width: 100%;
+  }
+
+  .nav-item {
+    justify-content: flex-start;
+    gap: 1rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .nav-label {
+    display: inline;
+    font-size: 1rem;
+  }
+
+  .sidebar-backdrop {
     display: block;
-    mix-blend-mode: darken;
-    position: absolute;
-    left: 0;
-    
-    padding-left: .7rem;
-    align-items: center;
-    width: 6.5rem;
-    height: 5.4rem;
+    position: fixed;
+    inset: 4.5rem 0 0;
+    z-index: 1001;
+    width: 100%;
+    height: calc(100dvh - 4.5rem);
+    border: 0;
+    border-radius: 0;
+    background: rgba(0, 0, 0, 0.45);
+  }
 }

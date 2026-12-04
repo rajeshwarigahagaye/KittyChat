@@ -12,6 +12,9 @@ export default function Search() {
   const [loading, setLoading] = useState(false);
   const [followingUsers, setFollowingUsers] = useState(new Set());
   const [showResults, setShowResults] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [actionMessage, setActionMessage] = useState("");
 
   // Fetch current following list on mount
   useEffect(() => {
@@ -35,41 +38,68 @@ export default function Search() {
 
   // Search users with debouncing
   useEffect(() => {
-    if (searchTerm.trim().length < 2) {
+    const query = searchTerm.trim();
+    if (query.length < 2) {
       setSearchResults([]);
       setShowResults(false);
+      setSearchError("");
+      setLoading(false);
       return;
     }
 
+    const controller = new AbortController();
+    setLoading(true);
+    setSearchResults([]);
     const debounceTimer = setTimeout(async () => {
-      setLoading(true);
+      setSearchError("");
       try {
-        const response = await fetch(`/api/users?query=${encodeURIComponent(searchTerm)}`);
-        if (response.ok) {
-          const users = await response.json();
-          setSearchResults(users);
-          setShowResults(true);
+        const response = await fetch(`/api/users?query=${encodeURIComponent(query)}`, {
+          signal: controller.signal,
+        });
+        if (response.status === 401) {
+          setShowResults(false);
+          setSearchError("Sign in to search for people.");
+          return;
         }
+        if (!response.ok) throw new Error("User search failed.");
+        const users = await response.json();
+        setSearchResults(users);
+        setShowResults(true);
       } catch (error) {
-        console.error('Search error:', error);
+        if (error.name !== "AbortError") {
+          console.error('Search error:', error);
+          setSearchError("Search is unavailable. Please try again.");
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }, 300);
 
-    return () => clearTimeout(debounceTimer);
+    return () => {
+      clearTimeout(debounceTimer);
+      controller.abort();
+    };
   }, [searchTerm]);
 
   const handleInputChange = (event) => {
     setSearchTerm(event.target.value);
+    setSearchError("");
+    setActionError("");
+    setActionMessage("");
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    console.log('Search submitted:', searchTerm);
+    if (searchTerm.trim().length < 2) {
+      setSearchError("Enter at least 2 characters to search.");
+      return;
+    }
+    setShowResults(true);
   };
 
   const handleFollow = async (userId) => {
+    setActionError("");
+    setActionMessage("");
     try {
       const response = await fetch('/api/follow', {
         method: 'POST',
@@ -79,13 +109,19 @@ export default function Search() {
 
       if (response.ok) {
         setFollowingUsers(prev => new Set([...prev, userId]));
+        setActionMessage("User followed.");
+      } else {
+        throw new Error("Could not follow this user.");
       }
     } catch (error) {
       console.error('Follow error:', error);
+      setActionError("Could not follow this user. Please try again.");
     }
   };
 
   const handleUnfollow = async (userId) => {
+    setActionError("");
+    setActionMessage("");
     try {
       const response = await fetch('/api/follow', {
         method: 'DELETE',
@@ -99,13 +135,19 @@ export default function Search() {
           newSet.delete(userId);
           return newSet;
         });
+        setActionMessage("User unfollowed.");
+      } else {
+        throw new Error("Could not unfollow this user.");
       }
     } catch (error) {
       console.error('Unfollow error:', error);
+      setActionError("Could not unfollow this user. Please try again.");
     }
   };
 
   const handleMessage = async (userId) => {
+    setActionError("");
+    setActionMessage("");
     try {
       const response = await fetch('/api/conversations', {
         method: 'POST',
@@ -116,9 +158,12 @@ export default function Search() {
       if (response.ok) {
         const conversation = await response.json();
         window.location.href = `/chat/${conversation.id}`;
+      } else {
+        throw new Error("Could not start this conversation.");
       }
     } catch (error) {
       console.error('Message error:', error);
+      setActionError("Could not start a conversation. Please try again.");
     }
   };
 
@@ -126,66 +171,51 @@ export default function Search() {
     setSearchTerm('');
     setSearchResults([]);
     setShowResults(false);
+    setSearchError("");
+    setActionError("");
+    setActionMessage("");
   };
 
   return (
     <div className="search-wrap">
-      <form onSubmit={handleSubmit} className="search">
+      <form onSubmit={handleSubmit} className={`search${searchTerm ? ' has-clear' : ''}`}>
         <input
           type="text"
-          placeholder="Search users..."
+          aria-label="Search users"
+          placeholder="Search people..."
           value={searchTerm}
           onChange={handleInputChange}
           className="searchTerm"
+          aria-controls="user-search-results"
         />
         {searchTerm && (
           <button
             type="button"
             onClick={clearSearch}
+            aria-label="Clear search"
             className="clearButton"
-            style={{
-              position: 'absolute',
-              right: '5rem',
-              background: 'transparent',
-              border: 'none',
-              cursor: 'pointer',
-              padding: '0.5rem',
-              display: 'flex',
-              alignItems: 'center',
-              color: '#340E34'
-            }}
           >
             <X size={20} />
           </button>
         )}
-        <button type="submit" className="searchButton">
+        <button type="submit" className="searchButton" aria-label="Submit user search">
           <FaSearch />
         </button>
       </form>
 
+      {searchError && <p className="search-feedback search-feedback-overlay error" role="alert">{searchError}</p>}
+      {actionError && <p className="search-feedback search-feedback-overlay error" role="alert">{actionError}</p>}
+      {actionMessage && <p className="search-feedback search-feedback-overlay" role="status">{actionMessage}</p>}
+
       {loading && (
-        <div style={{ 
-          marginTop: '1rem', 
-          textAlign: 'center', 
-          color: '#666',
-          marginLeft: '8rem'
-        }}>
+        <div className="search-feedback search-feedback-overlay" role="status">
           Searching...
         </div>
       )}
 
-      {showResults && searchResults.length > 0 && (
-        <div style={{
-          marginTop: '1rem',
-          marginLeft: '8rem',
-          marginRight: '1rem',
-          backgroundColor: 'white',
-          borderRadius: '8px',
-          border: '2px solid #340E34',
-          boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-          maxHeight: '400px',
-          overflowY: 'auto'
-        }}>
+      {showResults && !loading && !searchError && (
+        <div className="search-results" id="user-search-results">
+          {searchResults.length === 0 && <p className="search-feedback no-users-found" role="status">No users found.</p>}
           {searchResults.map((user) => (
             <div
               key={user.id}
@@ -202,7 +232,7 @@ export default function Search() {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1 }}>
                 <img
-                  src={user.imageUrl || '/default-avatar.png'}
+                  src={user.imageUrl || '/cat_Logo.jpeg'}
                   alt={user.username || user.email}
                   style={{
                     width: '48px',
@@ -223,16 +253,22 @@ export default function Search() {
                   }}>
                     {user.username || user.email?.split('@')[0]}
                   </p>
-                  <p style={{
-                    fontSize: '0.875rem',
-                    color: '#666',
-                    margin: 0,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap'
-                  }}>
-                    {user.email}
-                  </p>
+                  {user.email && (
+                    <a
+                      href={`mailto:${encodeURIComponent(user.email)}`}
+                      style={{
+                        display: 'block',
+                        fontSize: '0.875rem',
+                        color: '#666',
+                        margin: 0,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      {user.email}
+                    </a>
+                  )}
                 </div>
               </div>
 
@@ -258,6 +294,7 @@ export default function Search() {
                     e.currentTarget.style.color = '#340E34';
                   }}
                   title="Send message"
+                  aria-label={`Send ${user.username || "user"} a message`}
                 >
                   <MessageCircle size={20} />
                 </button>
@@ -265,6 +302,7 @@ export default function Search() {
                 {followingUsers.has(user.id) ? (
                   <button
                     onClick={() => handleUnfollow(user.id)}
+                    aria-label={`Unfollow ${user.username || "user"}`}
                     style={{
                       padding: '0.5rem 1rem',
                       backgroundColor: '#e0e0e0',
@@ -288,6 +326,7 @@ export default function Search() {
                 ) : (
                   <button
                     onClick={() => handleFollow(user.id)}
+                    aria-label={`Follow ${user.username || "user"}`}
                     style={{
                       padding: '0.5rem 1rem',
                       backgroundColor: '#340E34',
@@ -319,20 +358,6 @@ export default function Search() {
         </div>
       )}
 
-      {showResults && searchTerm.trim().length >= 2 && !loading && searchResults.length === 0 && (
-        <div style={{
-          marginTop: '1rem',
-          textAlign: 'center',
-          color: '#666',
-          marginLeft: '8rem',
-          padding: '2rem',
-          backgroundColor: '#faf8fb',
-          borderRadius: '8px',
-          border: '2px solid #340E34'
-        }}>
-          No users found
-        </div>
-      )}
     </div>
   );
 }

@@ -1,11 +1,15 @@
 "use client";
 import { useState } from 'react';
 import { FaEdit, FaSave, FaTimes } from 'react-icons/fa';
+import { useToast } from './ToastProvider';
 
-export default function EditableAboutMe({ initialBio = '', initialLocation = '', userId }) {
+export default function EditableAboutMe({ initialBio = '', initialLocation = '' }) {
+  const { showToast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
   const [bio, setBio] = useState(initialBio);
   const [location, setLocation] = useState(initialLocation);
+  const [savedBio, setSavedBio] = useState(initialBio);
+  const [savedLocation, setSavedLocation] = useState(initialLocation);
   const [saving, setSaving] = useState(false);
 
   const handleSave = async () => {
@@ -17,22 +21,39 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '',
         body: JSON.stringify({ bio, location }),
       });
 
-      if (response.ok) {
-        setIsEditing(false);
-      } else {
-        alert('Failed to update profile');
+      if (response.redirected) throw new Error('Please sign in again to update your profile.');
+
+      let result;
+      try {
+        result = await response.json();
+      } catch (parseError) {
+        console.error('Could not read the profile update response:', parseError);
+        throw new Error('The server response could not be read. Please try again.');
       }
+
+      if (!response.ok) {
+        throw new Error(typeof result?.error === 'string' ? result.error : 'Failed to update profile.');
+      }
+      setSavedBio(bio);
+      setSavedLocation(location);
+      setIsEditing(false);
+      showToast('Profile updated.', 'success');
     } catch (error) {
       console.error('Error updating profile:', error);
-      alert('Error updating profile');
+      const message = error instanceof TypeError
+        ? 'Could not connect to Kitty. Check your connection and try again.'
+        : error instanceof Error
+          ? error.message
+          : 'Error updating profile.';
+      showToast(message, 'error');
     } finally {
       setSaving(false);
     }
   };
 
   const handleCancel = () => {
-    setBio(initialBio);
-    setLocation(initialLocation);
+    setBio(savedBio);
+    setLocation(savedLocation);
     setIsEditing(false);
   };
 
@@ -59,23 +80,23 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '',
       {isEditing ? (
         <div className="edit-mode">
           <div className="form-group">
-            <label>Bio</label>
+            <label htmlFor="profile-bio">Bio</label>
             <textarea
+              id="profile-bio"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="Tell us about yourself..."
               rows={4}
               maxLength={500}
             />
             <span className="char-count">{bio.length}/500</span>
           </div>
           <div className="form-group">
-            <label>Location</label>
+            <label htmlFor="profile-location">Location</label>
             <input
+              id="profile-location"
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="Where are you from?"
               maxLength={100}
             />
           </div>
@@ -95,12 +116,12 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '',
 
       <style jsx>{`
         .about-me-section {
-          background: white;
-          border: 2px solid #340E34;
+          background: var(--surface);
+          border: 2px solid var(--accent);
           border-radius: 12px;
           padding: 1.5rem;
           margin: 1rem 0;
-          box-shadow: 0 2px 8px rgba(52, 14, 52, 0.1);
+          box-shadow: var(--shadow-soft);
         }
 
         .section-header {
@@ -109,12 +130,12 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '',
           align-items: center;
           margin-bottom: 1rem;
           padding-bottom: 0.75rem;
-          border-bottom: 2px solid #f0f0f0;
+          border-bottom: 2px solid var(--border);
         }
 
         .section-header h3 {
           margin: 0;
-          color: #340E34;
+          color: var(--accent-strong);
           font-size: 1.25rem;
         }
 
@@ -123,7 +144,7 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '',
           align-items: center;
           gap: 0.5rem;
           padding: 0.5rem 1rem;
-          border: 2px solid #340E34;
+          border: 2px solid var(--accent);
           border-radius: 6px;
           cursor: pointer;
           font-weight: 600;
@@ -131,22 +152,22 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '',
         }
 
         .edit-btn {
-          background: white;
-          color: #340E34;
+          background: var(--surface);
+          color: var(--accent-strong);
         }
 
         .edit-btn:hover {
-          background: #340E34;
+          background: var(--accent);
           color: white;
         }
 
         .save-btn {
-          background: #340E34;
+          background: var(--accent);
           color: white;
         }
 
         .save-btn:hover:not(:disabled) {
-          background: #4a1a4a;
+          background: var(--accent-strong);
         }
 
         .save-btn:disabled {
@@ -155,13 +176,13 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '',
         }
 
         .cancel-btn {
-          background: white;
-          color: #666;
-          border-color: #999;
+          background: var(--surface);
+          color: var(--text-secondary);
+          border-color: var(--border);
         }
 
         .cancel-btn:hover:not(:disabled) {
-          background: #f0f0f0;
+          background: var(--surface-hover);
         }
 
         .action-buttons {
@@ -176,7 +197,7 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '',
         .form-group label {
           display: block;
           margin-bottom: 0.5rem;
-          color: #340E34;
+          color: var(--text-primary);
           font-weight: 600;
         }
 
@@ -184,8 +205,10 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '',
         .form-group input {
           width: 100%;
           padding: 0.75rem;
-          border: 2px solid #340E34;
+          border: 2px solid var(--border);
           border-radius: 6px;
+          color: var(--text-primary);
+          background: var(--surface-raised);
           font-family: inherit;
           font-size: 1rem;
           resize: vertical;
@@ -194,20 +217,20 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '',
         .form-group textarea:focus,
         .form-group input:focus {
           outline: none;
-          border-color: #4a1a4a;
-          box-shadow: 0 0 0 3px rgba(52, 14, 52, 0.1);
+          border-color: var(--focus-ring);
+          box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 18%, transparent);
         }
 
         .char-count {
           display: block;
           text-align: right;
           font-size: 0.75rem;
-          color: #666;
+          color: var(--text-secondary);
           margin-top: 0.25rem;
         }
 
         .view-mode {
-          color: #333;
+          color: var(--text-primary);
         }
 
         .info-item {
@@ -220,13 +243,13 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '',
 
         .info-item strong {
           display: block;
-          color: #340E34;
+          color: var(--accent-strong);
           margin-bottom: 0.25rem;
         }
 
         .info-item p {
           margin: 0;
-          color: #666;
+          color: var(--text-secondary);
           line-height: 1.6;
         }
 

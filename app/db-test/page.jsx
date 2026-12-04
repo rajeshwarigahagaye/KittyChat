@@ -189,7 +189,7 @@ export default function DatabaseTestPage() {
                 {testResults.connections.followers.map(follower => (
                   <div key={follower.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
                     <img 
-                      src={follower.imageUrl || 'https://via.placeholder.com/40'} 
+                      src={follower.imageUrl || '/cat_Logo.jpeg'}
                       alt={follower.username}
                       className="w-10 h-10 rounded-full"
                     />
@@ -210,7 +210,7 @@ export default function DatabaseTestPage() {
                 {testResults.connections.following.map(following => (
                   <div key={following.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
                     <img 
-                      src={following.imageUrl || 'https://via.placeholder.com/40'} 
+                      src={following.imageUrl || '/cat_Logo.jpeg'}
                       alt={following.username}
                       className="w-10 h-10 rounded-full"
                     />

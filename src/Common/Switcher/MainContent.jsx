@@ -1,17 +1,9 @@
-import React from 'react'
-import "./MainContent.css"
-
+import "./MainContent.css";
 
 export default function MainContent() {
-    return (
-        <>
-            <div className="content">
-                <div className="h1">
-                    <h1 className="cursor typewriter-animation"> Welcome to Kitty World </h1>
-                </div>
-            </div>
-        </>
-    )
+  return (
+    <section className="content" aria-label="Welcome to Kitty World">
+      <h1 className="welcome-title">Welcome to Kitty World</h1>
+    </section>
+  );
 }
-
-

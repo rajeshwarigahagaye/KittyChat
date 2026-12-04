@@ -1,12 +1,21 @@
-# React + Vite
+# Kitty
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Kitty is a Next.js community app for sharing animal photos, finding other users, and chatting.
 
-Currently, two official plugins are available:
+## Getting started
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Install the dependencies and start the development server:
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The app uses Clerk for authentication, Prisma for data, and Pusher for live updates. Configure the required environment variables for those services before using authenticated features.
+
+## Available commands
+
+- `npm run dev` — start the development server
+- `npm run build` — create a production build
+- `npm start` — serve the production build
+- `npm run lint` — run ESLint

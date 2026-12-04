@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { serializeUser, deserializeUser, setTokens, getTokens } from '../../utils/userSerializer';
+import { setTokens, getTokens } from '../../utils/userSerializer';
 
 const initialState = {
   currentUser: null,
@@ -28,7 +28,9 @@ const userSlice = createSlice({
       state.currentUser = null;
       state.tokens = null;
       state.isAuthenticated = false;
-      localStorage.removeItem('tokens');
+      if (typeof globalThis !== 'undefined' && globalThis.localStorage) {
+        globalThis.localStorage.removeItem('tokens');
+      }
     },
     setLoading: (state, action) => {
       state.loading = action.payload;

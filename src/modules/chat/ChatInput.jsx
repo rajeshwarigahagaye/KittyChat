@@ -1,9 +1,10 @@
 "use client";
 import { useState, useRef, useEffect } from 'react';
-import { Smile, Send, Paperclip } from 'lucide-react';
+import { Send } from 'lucide-react';
 
 export default function ChatInput({ onSendMessage, onTyping }) {
   const [text, setText] = useState('');
+  const [isSending, setIsSending] = useState(false);
   const textareaRef = useRef(null);
 
   useEffect(() => {
@@ -14,11 +15,18 @@ export default function ChatInput({ onSendMessage, onTyping }) {
     }
   }, [text]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     if (e) e.preventDefault();
-    if (!text.trim()) return;
-    onSendMessage(text);
-    setText('');
+    const message = text.trim();
+    if (!message || isSending) return;
+
+    setIsSending(true);
+    try {
+      const sent = await onSendMessage(message);
+      if (sent !== false) setText('');
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const handleKeyDown = (e) => {
@@ -29,12 +37,8 @@ export default function ChatInput({ onSendMessage, onTyping }) {
   };
 
   return (
-    <div className="p-4 bg-[#121212] border-t border-gray-800">
-      <div className="flex items-end gap-2 bg-[#262626] rounded-2xl px-4 py-2 border border-transparent focus-within:border-gray-700 transition-all">
-        <div className="flex gap-3 pb-2 text-gray-400">
-          <Smile className="w-5 h-5 cursor-pointer hover:text-[#7404a3]" />
-          <Paperclip className="w-5 h-5 cursor-pointer hover:text-[#7404a3]" />
-        </div>
+    <div className="chat-composer-wrap">
+      <form className="chat-composer" onSubmit={handleSubmit}>
         <textarea
           ref={textareaRef}
           value={text}
@@ -43,19 +47,22 @@ export default function ChatInput({ onSendMessage, onTyping }) {
             onTyping?.();
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Message..."
-          className="flex-1 bg-transparent border-none focus:ring-0 text-white placeholder-gray-500 resize-none py-2 text-sm max-h-[150px] custom-scrollbar"
+          aria-label="Message"
+          placeholder="Write a message..."
+          className="custom-scrollbar"
           rows={1}
+          disabled={isSending}
         />
         <button
-          onClick={handleSubmit}
-          disabled={!text.trim()}
-          className={`pb-1 transition-all ${text.trim() ? 'text-[#7404a3] scale-110' : 'text-gray-600 opacity-50'}`}
+          type="submit"
+          aria-label="Send message"
+          disabled={!text.trim() || isSending}
+          className="chat-send-button"
         >
-          <Send className="w-6 h-6 fill-current" />
+          <Send size={18} aria-hidden="true" />
         </button>
-      </div>
-      <p className="text-[10px] text-gray-500 mt-2 text-center">
+      </form>
+      <p className="chat-composer-hint">
         Press Enter to send, Shift + Enter for new line
       </p>
     </div>

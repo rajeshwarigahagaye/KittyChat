@@ -1,7 +1,7 @@
 import { pusherServer } from '@/lib/pusher-server';
 import { NextResponse } from 'next/server';
 
-export async function POST(req) {
+export async function POST() {
   try {
     await pusherServer.trigger('chat-room', 'user-typing', {});
     return NextResponse.json({ success: true });

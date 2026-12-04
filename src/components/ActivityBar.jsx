@@ -23,12 +23,12 @@ export default function ActivityBar({ followers = 0, following = 0, posts = 0 })
           display: flex;
           justify-content: space-around;
           align-items: center;
-          background: white;
-          border: 2px solid #340E34;
+          background: var(--surface);
+          border: 2px solid var(--accent);
           border-radius: 12px;
           padding: 1.5rem;
           margin: 1rem 0;
-          box-shadow: 0 2px 8px rgba(52, 14, 52, 0.1);
+          box-shadow: var(--shadow-soft);
         }
 
         .stat-item {
@@ -39,13 +39,13 @@ export default function ActivityBar({ followers = 0, following = 0, posts = 0 })
         .stat-number {
           font-size: 2rem;
           font-weight: bold;
-          color: #340E34;
+          color: var(--accent-strong);
           margin-bottom: 0.25rem;
         }
 
         .stat-label {
           font-size: 0.875rem;
-          color: #666;
+          color: var(--text-secondary);
           text-transform: uppercase;
           letter-spacing: 0.5px;
         }
@@ -53,7 +53,7 @@ export default function ActivityBar({ followers = 0, following = 0, posts = 0 })
         .stat-divider {
           width: 1px;
           height: 40px;
-          background: #e0e0e0;
+          background: var(--border);
         }
 
         @media (max-width: 768px) {

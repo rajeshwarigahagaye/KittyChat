@@ -3,32 +3,6 @@
  * and logs every state change to the console
  */
 
-const isSerializable = (value) => {
-  if (value === null || typeof value !== 'object') {
-    return true;
-  }
-
-  if (value instanceof Date || value instanceof RegExp || value instanceof Error) {
-    return false;
-  }
-
-  if (Array.isArray(value)) {
-    return value.every(isSerializable);
-  }
-
-  if (Object.prototype.toString.call(value) !== '[object Object]') {
-    return false;
-  }
-
-  for (const key in value) {
-    if (!isSerializable(value[key])) {
-      return false;
-    }
-  }
-
-  return true;
-};
-
 const findNonSerializableValue = (value, path = '') => {
   if (value === null || typeof value !== 'object') {
     return null;

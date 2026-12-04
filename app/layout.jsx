@@ -7,8 +7,28 @@ import { dark, neobrutalism } from '@clerk/themes';
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata = {
-  title: "Kitty",
-  description: "Converted to Next.js",
+  metadataBase: new URL("https://kitty.example.com"),
+  title: {
+    default: "Kitty",
+    template: "%s | Kitty",
+  },
+  description: "Share and discover delightful pet photos, find fellow animal lovers, and chat with the Kitty community.",
+  applicationName: "Kitty",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
+  openGraph: {
+    title: "Kitty",
+    description: "Share and discover delightful pet photos, find fellow animal lovers, and chat on Kitty.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Kitty",
+    description: "Share and discover delightful pet photos, find fellow animal lovers, and chat on Kitty.",
+  },
 };
 
 export default function RootLayout({ children }) {

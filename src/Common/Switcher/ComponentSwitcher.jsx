@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from 'react';
+import Image from 'next/image';
 import './ComponentSwitcher.css';
 import CatList from '../../Images/CatList.jsx';
 import DogList from '../../Images/DogList.jsx';
@@ -88,11 +89,22 @@ function ComponentSwitcher() {
                 {Profile.map((profile) => (
                     <button
                         key={profile.Component}
+                        type="button"
+                        aria-pressed={activeComponent === profile.Component}
+                        className={activeComponent === profile.Component ? "active" : ""}
                         onClick={() => handleButtonClick(profile.Component)}
                     >
                         <div className="btn">
                             <div className="c1">
-                                <img className="image" src={profile.imageurl} alt={profile.name} />
+                                <Image
+                                    className="image"
+                                    src={profile.imageurl}
+                                    alt=""
+                                    width={42}
+                                    height={42}
+                                    sizes="42px"
+                                    quality={75}
+                                />
                             </div>
                             {profile.name}
 

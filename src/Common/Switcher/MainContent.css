@@ -1,75 +1,55 @@
 .content {
-
-    background-image: url('https://i.pinimg.com/originals/35/ce/9f/35ce9f85da291b4c1c504d8cbd37e8ee.gif');
-    background-color: rgb(151, 109, 158);
-    background-repeat: no-repeat;
-    background-size: 40rem;
-    border-radius: 20px;
-    width: 179vh;
-    display: block;
-    min-height: 75vh;
-    max-height: auto;
-
-}
-
-.component {
-    margin-top: -3rem;
-    margin-left: 10rem;
-}
-
-
-.h1 {
     position: relative;
     display: flex;
+    align-items: flex-start;
     justify-content: center;
-    top: 8.7rem;
-
-}
-
-h1 {
-    color: rgb(255, 255, 255);
-    text-transform: capitalize;
-}
-
-.cursor {
-    position: absolute;
-    margin: 0 auto;
-    border-right: 2px solid rgba(255, 255, 255, .75);
-    font-size: 5rem;
-    text-align: center;
-    white-space: nowrap;
-    text-transform: capitalize;
     overflow: hidden;
-    transform: translateY(-50%);
+    isolation: isolate;
+    width: 100%;
+    min-width: 0;
+    min-height: 70vh;
+    padding: clamp(2rem, 8vh, 5rem) 1.5rem;
+    border-radius: 20px;
+    background:
+        radial-gradient(ellipse at 75% 35%, rgb(196 148 209 / 70%), transparent 48%),
+        linear-gradient(135deg, #5c3471, #a777ac 58%, #744987);
 }
 
-/* Animation */
-.typewriter-animation {
-    animation:
-        typewriter 6s steps(50, end) infinite,
-        blinkingCursor 500ms steps(30) infinite;
-
+.content::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(29 17 37 / 42%), transparent 80%);
+    content: "";
 }
 
-@keyframes typewriter {
-    from {
-        width: 0;
-    }
-
-    to {
-        width: 78%;
-    }
-
+.welcome-title {
+    max-width: 100%;
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.75rem, 4vw, 3.25rem);
+    font-weight: 750;
+    letter-spacing: -0.055em;
+    line-height: 1.08;
+    text-align: center;
+    text-shadow: 0 3px 20px rgb(25 12 33 / 25%);
+    animation: welcome-arrive 800ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
+@keyframes welcome-arrive {
+    from { opacity: 0; transform: translateY(1.25rem) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
 
-@keyframes blinkingCursor {
-    from {
-        border-right-color: rgba(255, 255, 255, .75);
+@media (max-width: 768px) {
+    .content {
+        min-height: 55vh;
+        padding-top: 3rem;
     }
+}
 
-    to {
-        border-right-color: transparent;
+@media (prefers-reduced-motion: reduce) {
+    .welcome-title {
+        animation: none;
     }
-
 }

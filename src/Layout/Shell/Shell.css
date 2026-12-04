@@ -3,16 +3,58 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
 }
 
 .flex-body {
   display: flex;
-  flex: 1; /* Takes up remaining height after TopNav */
+  flex: 1;
+  min-width: 0;
+  width: 100%;
 }
 
 .content-area {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   padding: 20px;
+  overflow-x: hidden;
   overflow-y: auto;
-  background-color: rgb(52, 14, 52); /* Matches dark theme */
+  background:
+    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 34rem),
+    var(--page-bg);
+}
+
+@media (max-width: 768px) {
+  .content-area {
+    padding: 12px;
+  }
+
+}
+
+.message-page {
+  height: calc(100dvh - 8rem);
+  min-height: 28rem;
+  min-width: 0;
+}
+
+.message-content-area {
+  padding: 0;
+  overflow: hidden;
+}
+
+.message-layout {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .message-page {
+    min-height: 0;
+  }
 }

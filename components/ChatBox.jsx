@@ -1,75 +1,135 @@
 "use client";
+
 import { useEffect, useState } from "react";
-import { pusherClient } from "@/lib/pusher"; // Ensure this file exists
-import axios from "axios";
+import { pusherClient } from "@/lib/pusher";
+import { sendMessageAction } from "../app/action/Chat-action";
+import { useUser } from "@clerk/nextjs";
+import MessageBubble from "../src/modules/chat/MessageBubble";
 
 export default function ChatBox({ conversationId, initialMessages = [] }) {
+  const { user } = useUser();
   const [messages, setMessages] = useState(initialMessages);
   const [value, setValue] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [deliveryMessage, setDeliveryMessage] = useState("");
+  const [isSending, setIsSending] = useState(false);
 
   useEffect(() => {
     if (!conversationId) return;
 
-    // Subscribe to the conversation channel
-    pusherClient.subscribe(conversationId);
-
-    // Listen for the 'new-message' event
-    pusherClient.bind("new-message", (newMessage) => {
-      // Check if message already exists to avoid duplicates
+    const channelName = `private-chat-${conversationId}`;
+    const channel = pusherClient.subscribe(channelName);
+    channel.bind("new-message", (newMessage) => {
       setMessages((current) => {
-        if (current.find((m) => m.id === newMessage.id)) return current;
+        if (current.some((message) => message.id === newMessage.id)) return current;
         return [...current, newMessage];
       });
     });
 
     return () => {
-      pusherClient.unsubscribe(conversationId);
-      pusherClient.unbind("new-message");
+      channel.unbind("new-message");
+      pusherClient.unsubscribe(channelName);
     };
   }, [conversationId]);
 
-  const sendMessage = async () => {
-    if (!value.trim()) return;
+  useEffect(() => {
+    if (!conversationId) return undefined;
+    const controller = new AbortController();
+    const refreshMessages = async () => {
+      try {
+        const latestMessage = messages[messages.length - 1];
+        const after = latestMessage?.createdAt
+          ? `?after=${encodeURIComponent(latestMessage.createdAt)}`
+          : "";
+        const response = await fetch(`/api/conversations/${conversationId}/messages${after}`, {
+          signal: controller.signal,
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Messages could not be refreshed.");
+        setMessages((current) => {
+          const knownIds = new Set(current.map((message) => message.id));
+          const unseen = data.messages.filter((message) => !knownIds.has(message.id));
+          return unseen.length ? [...current, ...unseen] : current;
+        });
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Could not refresh conversation messages:", error);
+        }
+      }
+    };
 
+    const intervalId = setInterval(refreshMessages, 5000);
+    return () => {
+      controller.abort();
+      clearInterval(intervalId);
+    };
+  }, [conversationId, messages]);
+
+  const sendMessage = async () => {
+    const message = value.trim();
+    if (!message || isSending) return;
+
+    setIsSending(true);
+    setErrorMessage("");
+    setDeliveryMessage("");
     try {
-      await axios.post("/api/messages", { 
-        text: value, 
-        conversationId 
-      });
+      const result = await sendMessageAction(conversationId, message);
+      if (result.message) {
+        setMessages((current) => current.some((existing) => existing.id === result.message.id)
+          ? current
+          : [...current, result.message]);
+      }
+      if (!result.realtime) setDeliveryMessage("Message saved. Live updates will resume when the connection is available.");
       setValue("");
     } catch (error) {
       console.error("Failed to send message:", error);
+      setErrorMessage("Message could not be sent. Please try again.");
+    } finally {
+      setIsSending(false);
     }
   };
 
   return (
-    <div className="flex flex-col h-[500px] border rounded-lg bg-white">
-      {/* Message Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-2">
-        {messages.map((msg) => (
-          <div key={msg.id} className="p-2 bg-gray-50 rounded shadow-sm">
-            <span className="font-bold text-blue-600">{msg.sender?.username || "User"}: </span>
-            <span>{msg.body}</span>
-          </div>
+    <div className="conversation-chat">
+      <div className="conversation-message-list" role="log" aria-label="Conversation messages" aria-live="polite">
+        {messages.map((message) => (
+          <MessageBubble
+            key={message.id}
+            msg={{
+              ...message,
+              text: message.text || message.body,
+              userImage: message.userImage || message.sender?.imageUrl,
+            }}
+            isMe={message.userId === user?.id || message.senderId === user?.id}
+          />
         ))}
       </div>
 
-      {/* Input Area */}
-      <div className="p-4 border-t flex gap-2">
-        <input 
-          className="border p-2 w-full rounded focus:outline-none focus:ring-2 focus:ring-blue-500" 
-          value={value} 
-          placeholder="Type a message..."
-          onChange={(e) => setValue(e.target.value)} 
-          onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
+      {errorMessage && <p className="conversation-error" role="alert">{errorMessage}</p>}
+      {deliveryMessage && <p className="conversation-delivery-status" role="status">{deliveryMessage}</p>}
+      <form
+        className="conversation-composer"
+        onSubmit={(event) => {
+          event.preventDefault();
+          sendMessage();
+        }}
+      >
+        <input
+          className="conversation-input"
+          value={value}
+          aria-label="Type a message"
+          onChange={(event) => setValue(event.target.value)}
+          disabled={isSending}
+          placeholder="Write a message..."
         />
-        <button 
-          onClick={sendMessage} 
-          className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition"
+        <button
+          type="submit"
+          disabled={isSending || !value.trim()}
+          className="conversation-send-button"
         >
-          Send
+          {isSending ? "Sending..." : "Send"}
         </button>
-      </div>
+      </form>
     </div>
   );
 }

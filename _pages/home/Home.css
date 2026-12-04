@@ -1,6 +1,7 @@
 .component{
     position: relative;
     display: flex;
-    top: -1.7rem;
-
+    top: 0;
+    width: 100%;
+    min-width: 0;
 }
