@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { logSafeError } from '@/utils/errorHandling';
 
 export async function GET() {
   try {
@@ -27,26 +28,31 @@ export async function GET() {
       const { currentUser } = await import('@clerk/nextjs/server');
       const clerkUser = await currentUser();
 
-      if (clerkUser) {
-        const newUser = await prisma.user.create({
-          data: {
-            id: userId,
-            email: clerkUser.emailAddresses[0]?.emailAddress || '',
-            username: clerkUser.username || clerkUser.emailAddresses[0]?.emailAddress.split('@')[0] || '',
-            imageUrl: clerkUser.imageUrl || '',
-            bio: '',
-            location: null,
-          },
-        });
-
-        user = {
-          bio: newUser.bio,
-          location: newUser.location,
-          username: newUser.username,
-          email: newUser.email,
-          imageUrl: newUser.imageUrl,
-        };
+      const email = clerkUser?.emailAddresses[0]?.emailAddress;
+      if (!email) {
+        return NextResponse.json({ error: 'Your account needs an email to load profile details.' }, { status: 400 });
       }
+
+      const newUser = await prisma.user.upsert({
+        where: { id: userId },
+        update: {},
+        create: {
+          id: userId,
+          email,
+          username: clerkUser.username || email.split('@')[0],
+          imageUrl: clerkUser.imageUrl || '',
+          bio: '',
+          location: null,
+        },
+      });
+
+      user = {
+        bio: newUser.bio,
+        location: newUser.location,
+        username: newUser.username,
+        email: newUser.email,
+        imageUrl: newUser.imageUrl,
+      };
     }
 
     // Get followers count
@@ -71,10 +77,10 @@ export async function GET() {
       user,
     });
   } catch (error) {
-    console.error('[PROFILE_STATS_ERROR]', error);
+    logSafeError('PROFILE_STATS_ERROR', error);
     return NextResponse.json({ 
       error: 'Failed to fetch profile stats',
-      details: error.message 
+      details: 'Please try again later.',
     }, { status: 500 });
   }
 }

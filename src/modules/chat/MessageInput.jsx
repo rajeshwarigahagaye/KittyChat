@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { sendMessageAction } from "../../../app/action/Chat-action";
 import { useToast } from "../../components/ToastProvider";
+import { logClientError } from "../../utils/errorHandling";
 
 export default function MessageInput({ chatId }) {
   const { showToast } = useToast();
@@ -20,7 +21,7 @@ export default function MessageInput({ chatId }) {
       setText("");
       showToast("Message sent.", "success");
     } catch (err) {
-      console.error("Message failed to send", err);
+      logClientError("DIRECT_MESSAGE_SEND_FAILED", err);
       showToast("Message could not be sent. Please try again.", "error");
     } finally {
       setIsSending(false);

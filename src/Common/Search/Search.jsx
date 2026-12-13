@@ -4,6 +4,8 @@ import './Search.css';
 import { FaSearch } from "react-icons/fa";
 import { UserPlus, MessageCircle, X } from 'lucide-react';
 import { useUser } from '@clerk/nextjs';
+import { apiFetch } from "@/utils/apiFetch";
+import { logClientError } from "@/utils/errorHandling";
 
 export default function Search() {
   const { user: currentUser } = useUser();
@@ -20,14 +22,14 @@ export default function Search() {
   useEffect(() => {
     const fetchFollowing = async () => {
       try {
-        const response = await fetch('/api/follow');
+        const response = await apiFetch('/api/follow');
         if (response.ok) {
           const data = await response.json();
           const followingIds = new Set(data.following.map(u => u.id));
           setFollowingUsers(followingIds);
         }
       } catch (error) {
-        console.error('Error fetching following:', error);
+        logClientError('FOLLOWING_LIST_FAILED', error);
       }
     };
 
@@ -53,7 +55,7 @@ export default function Search() {
     const debounceTimer = setTimeout(async () => {
       setSearchError("");
       try {
-        const response = await fetch(`/api/users?query=${encodeURIComponent(query)}`, {
+        const response = await apiFetch(`/api/users?query=${encodeURIComponent(query)}`, {
           signal: controller.signal,
         });
         if (response.status === 401) {
@@ -67,7 +69,7 @@ export default function Search() {
         setShowResults(true);
       } catch (error) {
         if (error.name !== "AbortError") {
-          console.error('Search error:', error);
+          logClientError('USER_SEARCH_FAILED', error);
           setSearchError("Search is unavailable. Please try again.");
         }
       } finally {
@@ -101,7 +103,7 @@ export default function Search() {
     setActionError("");
     setActionMessage("");
     try {
-      const response = await fetch('/api/follow', {
+      const response = await apiFetch('/api/follow', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ targetUserId: userId }),
@@ -114,7 +116,7 @@ export default function Search() {
         throw new Error("Could not follow this user.");
       }
     } catch (error) {
-      console.error('Follow error:', error);
+      logClientError('FOLLOW_USER_FAILED', error);
       setActionError("Could not follow this user. Please try again.");
     }
   };
@@ -123,7 +125,7 @@ export default function Search() {
     setActionError("");
     setActionMessage("");
     try {
-      const response = await fetch('/api/follow', {
+      const response = await apiFetch('/api/follow', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ targetUserId: userId }),
@@ -140,7 +142,7 @@ export default function Search() {
         throw new Error("Could not unfollow this user.");
       }
     } catch (error) {
-      console.error('Unfollow error:', error);
+      logClientError('UNFOLLOW_USER_FAILED', error);
       setActionError("Could not unfollow this user. Please try again.");
     }
   };
@@ -149,7 +151,7 @@ export default function Search() {
     setActionError("");
     setActionMessage("");
     try {
-      const response = await fetch('/api/conversations', {
+      const response = await apiFetch('/api/conversations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ targetUserId: userId }),
@@ -162,7 +164,7 @@ export default function Search() {
         throw new Error("Could not start this conversation.");
       }
     } catch (error) {
-      console.error('Message error:', error);
+      logClientError('START_CONVERSATION_FAILED', error);
       setActionError("Could not start a conversation. Please try again.");
     }
   };

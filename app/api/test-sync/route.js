@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { logSafeError } from '@/utils/errorHandling';
 
 /**
  * GET /api/test-sync
@@ -108,12 +109,12 @@ export async function GET() {
       );
     }
   } catch (error) {
-    console.error('[TEST_SYNC_ERROR]', error);
+    logSafeError('TEST_SYNC_ERROR', error);
     return new NextResponse(
       `<html>
         <body style="font-family: system-ui; padding: 40px; max-width: 600px; margin: 0 auto;">
           <h1 style="color: #ef4444;">❌ Error</h1>
-          <p>${error.message}</p>
+          <p>Kitty could not check the account sync status. Please try again later.</p>
           <a href="/" style="color: #6366f1;">Go to Home</a>
         </body>
       </html>`,

@@ -1,6 +1,5 @@
 /**
- * Redux middleware that checks for non-serializable data in actions
- * and logs every state change to the console
+ * Redux middleware that checks actions and state for non-serializable data.
  */
 
 const findNonSerializableValue = (value, path = '') => {
@@ -33,46 +32,19 @@ const findNonSerializableValue = (value, path = '') => {
 };
 
 export const serializationMiddleware = (store) => (next) => (action) => {
-  // Check action for non-serializable data
   const nonSerializableAction = findNonSerializableValue(action, 'action');
   if (nonSerializableAction) {
-    console.warn(
-      `Non-serializable value found in action at path: ${nonSerializableAction.path}`,
-      {
-        action: action.type,
-        value: nonSerializableAction.value,
-        fullAction: action
-      }
-    );
+    console.warn(`Non-serializable action data at ${nonSerializableAction.path} (${action.type}).`);
   }
 
-  // Get previous state for comparison
   const prevState = store.getState();
-  
-  // Execute the action
   const result = next(action);
-  
-  // Get new state after action
   const nextState = store.getState();
-  
-  // Log state change
+
   if (prevState !== nextState) {
-    console.group(`🔄 State Change: ${action.type}`);
-    console.log('Action:', action);
-    console.log('Previous State:', prevState);
-    console.log('Next State:', nextState);
-    console.groupEnd();
-    
-    // Check new state for non-serializable data
     const nonSerializableState = findNonSerializableValue(nextState, 'state');
     if (nonSerializableState) {
-      console.warn(
-        `Non-serializable value found in state at path: ${nonSerializableState.path}`,
-        {
-          value: nonSerializableState.value,
-          action: action.type
-        }
-      );
+      console.warn(`Non-serializable state data at ${nonSerializableState.path} (${action.type}).`);
     }
   }
   

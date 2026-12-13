@@ -6,6 +6,7 @@ import { SignInButton, useUser } from "@clerk/nextjs";
 import { ArrowLeft, ImagePlus, LayoutGrid, Pin, RotateCcw, RotateCw } from "lucide-react";
 import { useBoards } from "../../src/context/BoardsContext";
 import { useToast } from "../../src/components/ToastProvider";
+import { apiFetch } from "@/utils/apiFetch";
 
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 8192;
@@ -114,10 +115,10 @@ const Create = () => {
         formData.set("imageUrl", imageUrl);
       }
 
-      const response = await fetch("/api/posts", {
+      const response = await apiFetch("/api/posts", {
         method: "POST",
         body: formData,
-      });
+      }, { notify: false });
       if (response.redirected) {
         throw new Error("Please sign in again before creating a post.");
       }

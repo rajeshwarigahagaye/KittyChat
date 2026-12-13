@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from 'react';
 import { useUser } from '@clerk/nextjs';
+import { apiFetch } from '@/utils/apiFetch';
 
 export default function DatabaseTestPage() {
   const { user, isLoaded } = useUser();
@@ -11,7 +12,7 @@ export default function DatabaseTestPage() {
   useEffect(() => {
     const runTests = async () => {
       try {
-        const response = await fetch('/api/user/test-db');
+        const response = await apiFetch('/api/user/test-db');
         const data = await response.json();
         
         if (response.ok) {

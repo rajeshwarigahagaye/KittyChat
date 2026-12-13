@@ -1,3 +1,5 @@
+import { logSafeError } from "./errorHandling.js";
+
 /**
  * Utility functions for serializing complex User objects with Dates and nested Permission objects
  * for localStorage storage
@@ -66,7 +68,7 @@ export const deserializeUser = (userJson) => {
       metadata: user.metadata ? deserializeMetadata(user.metadata) : null
     };
   } catch (error) {
-    console.error('Error deserializing user:', error);
+    logSafeError("USER_DESERIALIZATION_FAILED", error);
     return null;
   }
 };
@@ -202,10 +204,9 @@ export const setTokens = (tokens) => {
     };
     
     globalThis.localStorage.setItem('tokens', JSON.stringify(serializedTokens));
-    console.log('Tokens saved to localStorage:', serializedTokens);
     return serializedTokens;
   } catch (error) {
-    console.error('Error saving tokens to localStorage:', error);
+    logSafeError("TOKEN_STORAGE_FAILED", error);
     return null;
   }
 };
@@ -229,7 +230,7 @@ export const getTokens = () => {
       expiresAt: tokens.expiresAt ? new Date(tokens.expiresAt) : null
     };
   } catch (error) {
-    console.error('Error retrieving tokens from localStorage:', error);
+    logSafeError("TOKEN_RETRIEVAL_FAILED", error);
     return null;
   }
-};
+}

@@ -1,0 +1,56 @@
+.page {
+  display: grid;
+  min-height: 60vh;
+  place-items: center;
+  padding: 1.5rem;
+  color: var(--text-primary);
+}
+
+.card {
+  display: grid;
+  width: min(100%, 30rem);
+  justify-items: center;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border: 1px solid var(--border);
+  border-radius: 1.4rem;
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+}
+
+.illustration {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 1.1rem;
+  background: var(--accent-soft);
+  font-size: 1.8rem;
+}
+
+.card h1 {
+  margin: 1rem 0 0.4rem;
+  font-size: clamp(1.25rem, 4vw, 1.7rem);
+}
+
+.card p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.card button {
+  min-height: 2.75rem;
+  margin-top: 1.25rem;
+  padding: 0.55rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card button:hover {
+  filter: brightness(1.08);
+}

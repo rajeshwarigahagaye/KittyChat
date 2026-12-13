@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { pusherClient } from "@/lib/pusher"; // Ensure this file exists
 import axios from "axios";
+import { logClientError } from "../../utils/errorHandling";
 
 export default function ChatBox({ conversationId, initialMessages = [] }) {
   const [messages, setMessages] = useState(initialMessages);
@@ -38,7 +39,7 @@ export default function ChatBox({ conversationId, initialMessages = [] }) {
       });
       setValue("");
     } catch (error) {
-      console.error("Failed to send message:", error);
+      logClientError("CHAT_MESSAGE_SEND_FAILED", error);
     }
   };
 

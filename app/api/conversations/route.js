@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { logSafeError } from '@/utils/errorHandling';
 
 export async function GET() {
   try {
@@ -29,7 +30,7 @@ export async function GET() {
       })),
     });
   } catch (error) {
-    console.error('[CONVERSATIONS_GET_ERROR]', error);
+    logSafeError('CONVERSATIONS_GET_ERROR', error);
     return NextResponse.json({ error: 'Conversations could not be loaded.' }, { status: 500 });
   }
 }
@@ -37,10 +38,16 @@ export async function GET() {
 export async function POST(req) {
   try {
     const { userId: currentUserId } = await auth();
-    if (!currentUserId) return new NextResponse('Unauthorized', { status: 401 });
+    if (!currentUserId) return NextResponse.json({ error: 'Please sign in to continue.' }, { status: 401 });
 
-    const payload = await req.json();
-    const targetUserId = typeof payload?.targetUserId === 'string' ? payload.targetUserId : '';
+    let payload;
+    try {
+      payload = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Choose a Kitty member to start a conversation.' }, { status: 400 });
+    }
+
+    const targetUserId = typeof payload?.targetUserId === 'string' ? payload.targetUserId.trim() : '';
     if (!targetUserId || targetUserId === currentUserId) {
       return NextResponse.json({ error: 'Choose another Kitty member to message.' }, { status: 400 });
     }
@@ -75,7 +82,7 @@ export async function POST(req) {
 
     return NextResponse.json(newConversation);
   } catch (error) {
-    console.error('[CONVERSATION_CREATE_ERROR]', error);
+    logSafeError('CONVERSATION_CREATE_ERROR', error);
     return NextResponse.json({ error: 'Conversation could not be started.' }, { status: 500 });
   }
 }

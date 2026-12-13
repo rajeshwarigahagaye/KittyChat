@@ -5,9 +5,13 @@ import { pusherClient } from '@/lib/pusher';
 import ChatInput from './ChatInput';
 import ChatHeader from './ChatHeader';
 import MessageBubble from './MessageBubble';
+import { apiFetch } from "@/utils/apiFetch";
+import { useToast } from "@/components/ToastProvider";
+import { friendlyErrorMessage, logClientError } from "@/utils/errorHandling";
 
 export default function ChatMain() {
   const { user } = useUser();
+  const { showToast } = useToast();
   const [messages, setMessages] = useState([]);
   const scrollRef = useRef(null);
 
@@ -25,7 +29,7 @@ export default function ChatMain() {
 
   const handleSend = async (text) => {
     try {
-      const msgResponse = await fetch('/api/send-message', {
+      const msgResponse = await apiFetch('/api/send-message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -36,21 +40,37 @@ export default function ChatMain() {
           userImage: user?.imageUrl,
           createdAt: new Date().toISOString()
         })
-      });
+      }, { notify: false });
 
-      if (!msgResponse.ok) throw new Error('Message failed');
+      if (!msgResponse.ok) {
+        const error = Object.assign(new Error("Your message couldn't be sent."), {
+          status: msgResponse.status,
+        });
+        throw error;
+      }
 
-      await fetch('/api/notifications', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: 'New Chat Message',
-          message: text.substring(0, 30) + '...',
-          senderName: user?.fullName || 'Someone',
-        })
-      });
-    } catch (err) {
-      console.error('Communication Error:', err);
+      try {
+        const notificationResponse = await apiFetch('/api/notifications', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: 'New Chat Message',
+            message: text.substring(0, 30) + (text.length > 30 ? '...' : ''),
+          }),
+        }, { notify: false });
+        if (!notificationResponse.ok) {
+          logClientError('CHAT_NOTIFICATION_FAILED', new Error('Notification request failed.'), {
+            status: notificationResponse.status,
+          });
+        }
+      } catch (error) {
+        logClientError('CHAT_NOTIFICATION_FAILED', error);
+      }
+      return true;
+    } catch (error) {
+      logClientError('CHAT_MESSAGE_FAILED', error);
+      showToast(friendlyErrorMessage(error, "Your message couldn't be sent. Tap to retry."), 'error');
+      return false;
     }
   };
 

@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { useToast } from "../components/ToastProvider";
+import { logClientError } from "../utils/errorHandling";
 
 const BoardContext = createContext(null);
 const STORAGE_PREFIX = "kitty-saved-boards";
@@ -47,7 +48,7 @@ export function BoardsProvider({ children }) {
       const parsed = saved ? JSON.parse(saved) : starterBoards;
       setBoards(Array.isArray(parsed) ? parsed : starterBoards);
     } catch (error) {
-      console.error("Could not load saved boards:", error);
+      logClientError("SAVED_BOARDS_LOAD_FAILED", error);
       setBoards(starterBoards);
       showToast("Saved boards could not be loaded. Temporary starter boards are shown.", "error");
     } finally {
@@ -60,7 +61,7 @@ export function BoardsProvider({ children }) {
     try {
       window.localStorage.setItem(storageKey(user.id), JSON.stringify(boards));
     } catch (error) {
-      console.error("Could not save your boards:", error);
+      logClientError("SAVED_BOARDS_SAVE_FAILED", error);
       showToast("Changes to your boards could not be saved on this device.", "error");
     }
   }, [boards, loadedUserId, showToast, user?.id]);

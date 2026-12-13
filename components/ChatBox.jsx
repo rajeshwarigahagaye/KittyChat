@@ -5,6 +5,8 @@ import { pusherClient } from "@/lib/pusher";
 import { sendMessageAction } from "../app/action/Chat-action";
 import { useUser } from "@clerk/nextjs";
 import MessageBubble from "../src/modules/chat/MessageBubble";
+import { apiFetch } from "@/utils/apiFetch";
+import { logClientError } from "@/utils/errorHandling";
 
 export default function ChatBox({ conversationId, initialMessages = [] }) {
   const { user } = useUser();
@@ -41,7 +43,7 @@ export default function ChatBox({ conversationId, initialMessages = [] }) {
         const after = latestMessage?.createdAt
           ? `?after=${encodeURIComponent(latestMessage.createdAt)}`
           : "";
-        const response = await fetch(`/api/conversations/${conversationId}/messages${after}`, {
+        const response = await apiFetch(`/api/conversations/${conversationId}/messages${after}`, {
           signal: controller.signal,
         });
         const data = await response.json();
@@ -53,7 +55,7 @@ export default function ChatBox({ conversationId, initialMessages = [] }) {
         });
       } catch (error) {
         if (error.name !== "AbortError") {
-          console.error("Could not refresh conversation messages:", error);
+          logClientError("CONVERSATION_REFRESH_FAILED", error);
         }
       }
     };
@@ -82,7 +84,7 @@ export default function ChatBox({ conversationId, initialMessages = [] }) {
       if (!result.realtime) setDeliveryMessage("Message saved. Live updates will resume when the connection is available.");
       setValue("");
     } catch (error) {
-      console.error("Failed to send message:", error);
+      logClientError("DIRECT_MESSAGE_SEND_FAILED", error);
       setErrorMessage("Message could not be sent. Please try again.");
     } finally {
       setIsSending(false);

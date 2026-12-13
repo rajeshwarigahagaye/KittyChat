@@ -1,15 +1,23 @@
 import { auth } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { logSafeError } from '@/utils/errorHandling';
 
 export async function POST(req) {
   try {
     const { userId: currentUserId } = await auth();
-    const { targetUserId } = await req.json();
-
     if (!currentUserId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+
+    let payload;
+    try {
+      payload = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Choose a Kitty member and try again.' }, { status: 400 });
+    }
+    const targetUserId = typeof payload?.targetUserId === 'string' ? payload.targetUserId.trim() : '';
+    if (!targetUserId) return NextResponse.json({ error: 'Choose a Kitty member and try again.' }, { status: 400 });
 
     if (currentUserId === targetUserId) {
       return NextResponse.json({ error: 'Cannot follow yourself' }, { status: 400 });
@@ -39,7 +47,10 @@ export async function POST(req) {
 
     return NextResponse.json({ success: true, message: 'Followed successfully' });
   } catch (error) {
-    console.error('[FOLLOW_POST_ERROR]', error);
+    if (error?.code === 'P2002') {
+      return NextResponse.json({ error: 'You are already following this member.' }, { status: 409 });
+    }
+    logSafeError('FOLLOW_POST_ERROR', error);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
@@ -47,11 +58,18 @@ export async function POST(req) {
 export async function DELETE(req) {
   try {
     const { userId: currentUserId } = await auth();
-    const { targetUserId } = await req.json();
-
     if (!currentUserId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+
+    let payload;
+    try {
+      payload = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Choose a Kitty member and try again.' }, { status: 400 });
+    }
+    const targetUserId = typeof payload?.targetUserId === 'string' ? payload.targetUserId.trim() : '';
+    if (!targetUserId) return NextResponse.json({ error: 'Choose a Kitty member and try again.' }, { status: 400 });
 
     // Delete follow relationship
     await prisma.follow.delete({
@@ -65,7 +83,10 @@ export async function DELETE(req) {
 
     return NextResponse.json({ success: true, message: 'Unfollowed successfully' });
   } catch (error) {
-    console.error('[FOLLOW_DELETE_ERROR]', error);
+    if (error?.code === 'P2025') {
+      return NextResponse.json({ error: 'You are not following this member.' }, { status: 404 });
+    }
+    logSafeError('FOLLOW_DELETE_ERROR', error);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
@@ -97,7 +118,7 @@ export async function GET() {
       following: following.map(f => f.following) 
     });
   } catch (error) {
-    console.error('[FOLLOW_GET_ERROR]', error);
+    logSafeError('FOLLOW_GET_ERROR', error);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

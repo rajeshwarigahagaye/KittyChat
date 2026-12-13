@@ -90,6 +90,8 @@ This script will:
 | - | `bio` | Defaults to empty string |
 | - | `location` | Defaults to null |
 
+When `/api/user/ensure` finds an existing record with the Clerk user's email but a different ID, it updates the record's ID to the current Clerk ID. This preserves the user's existing profile data and related records while restoring the ID mapping.
+
 ## Database Schema
 
 Your Prisma User model includes:

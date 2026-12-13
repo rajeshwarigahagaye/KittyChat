@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import axios from "axios";
+import { logClientError } from "../../utils/errorHandling";
 
 export default function UserSearch() {
   const [results, setResults] = useState([]);
@@ -12,7 +13,7 @@ export default function UserSearch() {
       const { data } = await axios.get(`/api/users?query=${value}`);
       setResults(data);
     } catch (err) {
-      console.error(err);
+      logClientError("USER_SEARCH_FAILED", err);
     }
   };
 

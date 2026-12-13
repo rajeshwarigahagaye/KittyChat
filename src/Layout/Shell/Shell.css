@@ -1,11 +1,158 @@
 /* src/Layout/Shell/Shell.css */
+:root {
+  --brand-panel-width: clamp(16rem, 27vw, 23rem);
+  --app-sidebar-width: 5rem;
+}
+
 .shell-container {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
+  padding-left: var(--brand-panel-width);
   overflow-x: clip;
+}
+
+.brand-panel {
+  position: fixed;
+  z-index: 1100;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: var(--brand-panel-width);
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(1.25rem, 3.2vw, 2.8rem) clamp(1.1rem, 3vw, 2.5rem) 0;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 82% 4%, rgba(196, 111, 255, 0.74), transparent 38%),
+    radial-gradient(ellipse at 8% 82%, rgba(151, 59, 224, 0.72), transparent 45%),
+    linear-gradient(150deg, #39116b 0%, #27104f 54%, #180c36 100%);
+  box-shadow: inset -1px 0 rgba(230, 187, 255, 0.22), 12px 0 38px rgba(13, 5, 28, 0.28);
+}
+
+.brand-panel::before,
+.brand-panel::after {
+  position: absolute;
+  z-index: 0;
+  color: rgba(235, 190, 255, 0.2);
+  content: "✿";
+  pointer-events: none;
+}
+
+.brand-panel::before {
+  top: 0.8rem;
+  right: 1.4rem;
+  font-size: 2rem;
+  transform: rotate(12deg);
+}
+
+.brand-panel::after {
+  bottom: 10rem;
+  left: 0.7rem;
+  font-size: 2.8rem;
+  transform: rotate(-15deg);
+}
+
+.brand-panel-heading,
+.brand-panel-tagline,
+.brand-panel-features {
+  position: relative;
+  z-index: 1;
+}
+
+.brand-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.brand-panel-heading > img {
+  width: clamp(4.4rem, 7vw, 6rem);
+  height: clamp(4.4rem, 7vw, 6rem);
+  flex: 0 0 auto;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 5px rgba(230, 187, 255, 0.17), 0 8px 24px rgba(12, 4, 27, 0.3);
+}
+
+.brand-panel-name {
+  display: grid;
+  color: #fff;
+  font-size: clamp(2.2rem, 4.1vw, 3.65rem);
+  font-weight: 850;
+  letter-spacing: -0.07em;
+  line-height: 0.92;
+  text-shadow: 0 3px 20px rgba(16, 5, 34, 0.35);
+}
+
+.brand-panel-name span:last-child {
+  color: #e998ff;
+}
+
+.brand-panel-tagline {
+  margin: 1.25rem 0 1.45rem;
+  color: #f9eaff;
+  font-size: clamp(0.95rem, 1.5vw, 1.23rem);
+  font-style: italic;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.brand-panel-tagline span {
+  color: #ff9be9;
+  font-size: 1.7em;
+  vertical-align: -0.12em;
+}
+
+.brand-panel-features {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.brand-feature {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(242, 208, 255, 0.12);
+  border-radius: 1.05rem;
+  background: linear-gradient(110deg, rgba(184, 105, 228, 0.35), rgba(122, 57, 178, 0.3));
+  box-shadow: 0 5px 16px rgba(17, 5, 36, 0.14);
+  backdrop-filter: blur(8px);
+}
+
+.brand-feature-icon {
+  display: grid;
+  width: 2.55rem;
+  height: 2.55rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.8rem;
+  color: #fff;
+  background: rgba(249, 224, 255, 0.14);
+}
+
+.brand-feature h2,
+.brand-feature p {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.brand-feature h2 {
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+
+.brand-feature p {
+  margin-top: 0.1rem;
+  color: #ead4f7;
+  font-size: 0.7rem;
 }
 
 .flex-body {
@@ -28,10 +175,40 @@
 }
 
 @media (max-width: 768px) {
+  .shell-container {
+    padding-left: 0;
+  }
+
+  .brand-panel {
+    display: none;
+  }
+
   .content-area {
     padding: 12px;
   }
+}
 
+@media (min-width: 769px) and (max-width: 1024px) {
+  :root {
+    --brand-panel-width: 15.5rem;
+  }
+
+  .brand-panel {
+    padding-inline: 1rem;
+  }
+
+  .brand-panel-tagline {
+    font-size: 0.92rem;
+  }
+
+  .brand-panel-features {
+    gap: 0.45rem;
+  }
+
+  .brand-feature {
+    gap: 0.6rem;
+    padding: 0.55rem;
+  }
 }
 
 .message-page {

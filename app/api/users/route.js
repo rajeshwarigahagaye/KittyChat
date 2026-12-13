@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { logSafeError } from '@/utils/errorHandling';
 
 export async function GET(req) {
   try {
@@ -8,7 +9,7 @@ export async function GET(req) {
     const { searchParams } = new URL(req.url);
     const query = searchParams.get('query')?.trim();
 
-    if (!userId) return new NextResponse('Unauthorized', { status: 401 });
+    if (!userId) return NextResponse.json({ error: 'Please sign in to continue.' }, { status: 401 });
     if (!query || query.length < 2) return NextResponse.json([]);
 
     const users = await prisma.user.findMany({
@@ -29,7 +30,7 @@ export async function GET(req) {
 
     return NextResponse.json(users);
   } catch (error) {
-    console.error('[USERS_GET_ERROR]', error);
-    return new NextResponse('Internal Error', { status: 500 });
+    logSafeError('USERS_GET_ERROR', error);
+    return NextResponse.json({ error: 'Kitty members could not be loaded.' }, { status: 500 });
   }
 }

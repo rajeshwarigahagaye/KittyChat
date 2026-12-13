@@ -1,8 +1,11 @@
 "use client";
 import { useState, useRef, useEffect } from 'react';
 import { Send } from 'lucide-react';
+import { useToast } from '../../components/ToastProvider';
+import { logClientError } from '../../utils/errorHandling';
 
 export default function ChatInput({ onSendMessage, onTyping }) {
+  const { showToast } = useToast();
   const [text, setText] = useState('');
   const [isSending, setIsSending] = useState(false);
   const textareaRef = useRef(null);
@@ -24,6 +27,9 @@ export default function ChatInput({ onSendMessage, onTyping }) {
     try {
       const sent = await onSendMessage(message);
       if (sent !== false) setText('');
+    } catch (error) {
+      logClientError('CHAT_INPUT_SEND_FAILED', error);
+      showToast("Your message couldn't be sent. Please try again.", 'error');
     } finally {
       setIsSending(false);
     }

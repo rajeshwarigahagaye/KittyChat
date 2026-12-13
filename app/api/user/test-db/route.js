@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { logSafeError } from '@/utils/errorHandling';
 
 /**
  * GET /api/user/test-db
@@ -130,11 +131,10 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error('[USER_TEST_DB_ERROR]', error);
+    logSafeError('USER_TEST_DB_ERROR', error);
     return NextResponse.json({
       success: false,
-      error: error.message,
-      stack: process.env.NODE_ENV === 'development' ? error.stack : undefined,
+      error: 'The database check could not be completed.',
     }, { status: 500 });
   }
 }

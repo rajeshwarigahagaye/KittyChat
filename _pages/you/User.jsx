@@ -10,6 +10,7 @@ import EditableAboutMe from "../../src/components/EditableAboutMe";
 import PinGrid from "../../src/components/PinGrid";
 import { useBoards } from "../../src/context/BoardsContext";
 import { Profile as AnimalCategories } from "../../src/Common/Switcher/ComponentSwitcher";
+import { apiFetch } from "@/utils/apiFetch";
 
 const User = () => {
   const { isLoaded, isSignedIn, user } = useUser();
@@ -37,12 +38,12 @@ const User = () => {
       setLoading(true);
       setError("");
       try {
-        const ensureResponse = await fetch("/api/user/ensure", { signal: controller.signal });
+        const ensureResponse = await apiFetch("/api/user/ensure", { signal: controller.signal });
         if (!ensureResponse.ok) throw new Error("Your Kitty profile could not be loaded.");
 
         const [statsResponse, postsResponse] = await Promise.all([
-          fetch("/api/profile/stats", { signal: controller.signal }),
-          fetch("/api/posts?mine=true", { signal: controller.signal }),
+          apiFetch("/api/profile/stats", { signal: controller.signal }),
+          apiFetch("/api/posts?mine=true", { signal: controller.signal }),
         ]);
         const [statsData, postsData] = await Promise.all([statsResponse.json(), postsResponse.json()]);
         if (!statsResponse.ok) throw new Error(statsData.error || "Profile information could not be loaded.");

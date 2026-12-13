@@ -7,6 +7,7 @@ import { ArrowLeft, MoreHorizontal, Plus } from "lucide-react";
 import { Profile as AnimalCategories } from "../../src/Common/Switcher/ComponentSwitcher";
 import PinGrid from "../../src/components/PinGrid";
 import { useBoards } from "../../src/context/BoardsContext";
+import { apiFetch } from "@/utils/apiFetch";
 import "./Board.css";
 
 export default function Board() {
@@ -21,7 +22,7 @@ export default function Board() {
     const controller = new AbortController();
     const loadPosts = async () => {
       try {
-        const response = await fetch("/api/posts", { signal: controller.signal });
+        const response = await apiFetch("/api/posts", { signal: controller.signal });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Board posts could not be loaded.");
         setPosts(Array.isArray(result.posts) ? result.posts : []);

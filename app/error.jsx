@@ -2,11 +2,19 @@
 
 import { useEffect } from "react";
 import styles from "./error.module.css";
+import { useToast } from "../src/components/ToastProvider";
+import { logClientError } from "../src/utils/errorHandling";
 
 export default function Error({ error, reset }) {
+  const { showToast } = useToast();
+
   useEffect(() => {
-    console.error("Page rendering failed:", error);
-  }, [error]);
+    logClientError("APP_ROUTE_ERROR", error);
+    showToast("Oops! Kitty couldn't load this page. Please try again.", "error", {
+      dedupeKey: "app-route-error",
+      persistent: true,
+    });
+  }, [error, showToast]);
 
   return (
     <main className={styles.page}>

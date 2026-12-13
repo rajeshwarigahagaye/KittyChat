@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { FaEdit, FaSave, FaTimes } from 'react-icons/fa';
 import { useToast } from './ToastProvider';
+import { apiFetch } from "@/utils/apiFetch";
+import { logClientError } from "@/utils/errorHandling";
 
 export default function EditableAboutMe({ initialBio = '', initialLocation = '' }) {
   const { showToast } = useToast();
@@ -15,11 +17,11 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '' 
   const handleSave = async () => {
     setSaving(true);
     try {
-      const response = await fetch('/api/profile/update', {
+      const response = await apiFetch('/api/profile/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ bio, location }),
-      });
+      }, { notify: false });
 
       if (response.redirected) throw new Error('Please sign in again to update your profile.');
 
@@ -27,7 +29,7 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '' 
       try {
         result = await response.json();
       } catch (parseError) {
-        console.error('Could not read the profile update response:', parseError);
+        logClientError('PROFILE_UPDATE_RESPONSE_INVALID', parseError);
         throw new Error('The server response could not be read. Please try again.');
       }
 
@@ -39,7 +41,7 @@ export default function EditableAboutMe({ initialBio = '', initialLocation = '' 
       setIsEditing(false);
       showToast('Profile updated.', 'success');
     } catch (error) {
-      console.error('Error updating profile:', error);
+      logClientError('PROFILE_UPDATE_FAILED', error);
       const message = error instanceof TypeError
         ? 'Could not connect to Kitty. Check your connection and try again.'
         : error instanceof Error

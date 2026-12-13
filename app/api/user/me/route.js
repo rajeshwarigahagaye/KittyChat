@@ -1,6 +1,7 @@
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { logSafeError } from '@/utils/errorHandling';
 
 /**
  * GET /api/user/me
@@ -55,7 +56,7 @@ export async function GET() {
       synced: !!prismaUser,
     });
   } catch (error) {
-    console.error('[USER_ME_ERROR]', error);
+    logSafeError('USER_ME_ERROR', error);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }

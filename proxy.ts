@@ -1,4 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
+import { NextResponse } from 'next/server';
 
 // Define public routes that don't require authentication
 const isPublicRoute = createRouteMatcher([
@@ -12,6 +13,14 @@ const isPublicRoute = createRouteMatcher([
 export default clerkMiddleware(async (auth, request) => {
   // Protect all routes except public ones
   if (!isPublicRoute(request)) {
+    if (request.nextUrl.pathname.startsWith('/api/')) {
+      const { userId } = await auth();
+      if (!userId) {
+        return NextResponse.json({ error: 'Please sign in to continue.' }, { status: 401 });
+      }
+      return;
+    }
+
     await auth.protect();
   }
 });

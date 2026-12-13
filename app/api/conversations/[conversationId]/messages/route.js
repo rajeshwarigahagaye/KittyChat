@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { logSafeError } from "@/utils/errorHandling";
 
 export async function GET(request, { params }) {
   try {
@@ -33,7 +34,7 @@ export async function GET(request, { params }) {
 
     return NextResponse.json({ messages: messages.reverse() });
   } catch (error) {
-    console.error("[CONVERSATION_MESSAGES_GET_ERROR]", error);
+    logSafeError("CONVERSATION_MESSAGES_GET_ERROR", error);
     return NextResponse.json({ error: "Messages could not be loaded." }, { status: 500 });
   }
 }

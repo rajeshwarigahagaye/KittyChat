@@ -28,11 +28,11 @@
   align-items: center;
   gap: 1rem;
   min-height: 4.5rem;
-  padding: 0.5rem 1rem 0.5rem 8rem;
+  padding: 0.55rem 1rem 0.55rem var(--app-sidebar-width);
   position: relative;
   z-index: 1000;
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   box-shadow: 0 8px 28px color-mix(in srgb, var(--text-primary) 5%, transparent);
   backdrop-filter: blur(16px);
   overflow-x: clip;
@@ -54,19 +54,20 @@
 }
 
 .signup-button {
-  background: var(--surface);
-  color: var(--accent-strong);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
+  color: #d699ff;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+  border-radius: 0.75rem;
   padding: 0.5rem 1rem;
   font-weight: 700;
   cursor: pointer;
-  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
 .signup-button:hover {
   border-color: var(--accent);
-  background: var(--accent-soft);
+  color: #fff;
+  background: color-mix(in srgb, var(--accent) 26%, var(--surface-raised));
   transform: translateY(-1px);
 }
 

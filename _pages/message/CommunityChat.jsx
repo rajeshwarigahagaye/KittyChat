@@ -7,6 +7,8 @@ import { MessageCircle } from "lucide-react";
 import MessageBubble from "../../src/modules/chat/MessageBubble";
 import ChatInput from "../../src/modules/chat/ChatInput";
 import MessageSidebar from "../../src/modules/chat/MessageSidebar";
+import { apiFetch } from "@/utils/apiFetch";
+import { logClientError } from "@/utils/errorHandling";
 
 export default function CommunityChat() {
   const { user, isLoaded } = useUser();
@@ -30,7 +32,7 @@ export default function CommunityChat() {
         typingTimeoutRef.current = setTimeout(() => setIsTyping(false), 3000);
       });
     } catch (connectionError) {
-      console.error("Pusher connection error:", connectionError);
+      logClientError("COMMUNITY_CHAT_CONNECTION_FAILED", connectionError);
       setError("Failed to connect to chat. Please refresh the page.");
     }
 
@@ -61,7 +63,7 @@ export default function CommunityChat() {
     };
     setMessages((current) => [...current, newMessage]);
     try {
-      const response = await fetch("/api/send-message", {
+      const response = await apiFetch("/api/send-message", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newMessage),
@@ -70,7 +72,7 @@ export default function CommunityChat() {
       if (!response.ok) throw new Error(result.error || "Failed to send message.");
       return true;
     } catch (sendError) {
-      console.error("Error sending message:", sendError);
+      logClientError("COMMUNITY_MESSAGE_SEND_FAILED", sendError);
       setMessages((current) => current.filter((message) => message.id !== newMessage.id));
       setError("Failed to send message. Please try again.");
       return false;
@@ -79,9 +81,9 @@ export default function CommunityChat() {
 
   const handleTyping = async () => {
     try {
-      await fetch("/api/typing", { method: "POST" });
+      await apiFetch("/api/typing", { method: "POST" });
     } catch (typingError) {
-      console.error("Error sending typing indicator:", typingError);
+      logClientError("CHAT_TYPING_FAILED", typingError);
     }
   };
 

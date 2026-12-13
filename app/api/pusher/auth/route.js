@@ -2,12 +2,13 @@ import { auth, currentUser } from '@clerk/nextjs/server';
 import { pusherServer } from '@/lib/pusher-server';
 import prisma from '@/lib/prisma';
 import { NextResponse } from 'next/server';
+import { logSafeError } from '@/utils/errorHandling';
 
 export async function POST(req) {
   try {
     const { userId } = await auth();
 
-    if (!userId) return new Response('Unauthorized', { status: 401 });
+    if (!userId) return NextResponse.json({ error: 'Please sign in to continue.' }, { status: 401 });
 
     let body;
     try {
@@ -54,7 +55,7 @@ export async function POST(req) {
 
     return NextResponse.json(authResponse);
   } catch (error) {
-    console.error('[PUSHER_AUTH_ERROR]', error);
+    logSafeError('PUSHER_AUTH_ERROR', error);
     return NextResponse.json({ error: 'Channel authorization failed.' }, { status: 500 });
   }
 }

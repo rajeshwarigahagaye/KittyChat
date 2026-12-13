@@ -5,6 +5,8 @@ import { pusherClient } from '@/lib/pusher';
 import MessageBubble from '../../src/modules/chat/MessageBubble';
 import MessageInput from '../../src/modules/chat/MessageInput';
 import MessageSidebar from '../../src/modules/chat/MessageSidebar';
+import { apiFetch } from "@/utils/apiFetch";
+import { logClientError } from "@/utils/errorHandling";
 
 export default function Message() {
   const { user, isLoaded } = useUser();
@@ -65,7 +67,7 @@ export default function Message() {
       };
     } catch (err) {
       setError('Failed to connect to chat. Please refresh the page.');
-      console.error('Pusher connection error:', err);
+      logClientError('COMMUNITY_CHAT_CONNECTION_FAILED', err);
     }
   }, [isLoaded]);
 
@@ -88,7 +90,7 @@ export default function Message() {
     setMessages(prev => [...prev, newMsg]);
 
     try {
-      const response = await fetch('/api/send-message', {
+      const response = await apiFetch('/api/send-message', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newMsg)
@@ -98,7 +100,7 @@ export default function Message() {
         throw new Error('Failed to send message');
       }
     } catch (err) {
-      console.error('Error sending message:', err);
+      logClientError('COMMUNITY_MESSAGE_SEND_FAILED', err);
       // Remove optimistic message on error
       setMessages(prev => prev.filter(m => m.id !== newMsg.id));
       setError('Failed to send message. Please try again.');
@@ -108,9 +110,9 @@ export default function Message() {
 
   const handleTyping = async () => {
     try {
-      await fetch('/api/typing', { method: 'POST' });
+      await apiFetch('/api/typing', { method: 'POST' });
     } catch (err) {
-      console.error('Error sending typing indicator:', err);
+      logClientError('CHAT_TYPING_FAILED', err);
     }
   };
 

@@ -1,6 +1,7 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { logSafeError } from "@/utils/errorHandling";
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
@@ -29,7 +30,7 @@ export async function GET(request) {
 
     return NextResponse.json({ posts });
   } catch (error) {
-    console.error("[POSTS_GET_ERROR]", error);
+    logSafeError("POSTS_GET_ERROR", error);
     return NextResponse.json({ error: "Posts could not be loaded." }, { status: 500 });
   }
 }
@@ -39,7 +40,7 @@ export async function POST(request) {
   try {
     ({ userId } = await auth());
   } catch (error) {
-    console.error("[POSTS_AUTH_ERROR]", error);
+    logSafeError("POSTS_AUTH_ERROR", error);
     return NextResponse.json(
       { error: "Your sign-in could not be verified. Please try again." },
       { status: 500 }
@@ -164,7 +165,7 @@ export async function POST(request) {
 
     return NextResponse.json({ post }, { status: 201 });
   } catch (error) {
-    console.error("[POST_CREATE_ERROR]", error);
+    logSafeError("POST_CREATE_ERROR", error);
     return NextResponse.json({ error: "Your post could not be created." }, { status: 500 });
   }
 }

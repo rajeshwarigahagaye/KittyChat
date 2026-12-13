@@ -7,6 +7,7 @@ import { Plus, Search, Sparkles } from "lucide-react";
 import { Profile as AnimalCategories } from "../../src/Common/Switcher/ComponentSwitcher";
 import { useBoards } from "../../src/context/BoardsContext";
 import PinGrid from "../../src/components/PinGrid";
+import { apiFetch } from "@/utils/apiFetch";
 import "./Explore.css";
 
 const categories = ["All", ...AnimalCategories.map((animal) => animal.name)];
@@ -32,7 +33,7 @@ export default function Explore() {
     const controller = new AbortController();
     const loadPosts = async () => {
       try {
-        const response = await fetch("/api/posts", { signal: controller.signal });
+        const response = await apiFetch("/api/posts", { signal: controller.signal });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error || "Ideas could not be loaded.");
         setPosts(Array.isArray(result.posts) ? result.posts : []);

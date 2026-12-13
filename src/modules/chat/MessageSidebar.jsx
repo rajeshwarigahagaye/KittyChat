@@ -5,6 +5,8 @@ import { useUser } from "@clerk/nextjs";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { MessageCircle, Plus, Search, UserRoundPlus, X } from "lucide-react";
+import { apiFetch } from "@/utils/apiFetch";
+import { logClientError } from "@/utils/errorHandling";
 
 export default function MessageSidebar() {
   const { user, isLoaded } = useUser();
@@ -35,16 +37,16 @@ export default function MessageSidebar() {
     const loadConversations = async () => {
       setIsLoading(true);
       try {
-        const ensureResponse = await fetch("/api/user/ensure", { signal: controller.signal });
+        const ensureResponse = await apiFetch("/api/user/ensure", { signal: controller.signal });
         if (!ensureResponse.ok) throw new Error("Your Kitty profile could not be loaded.");
-        const response = await fetch("/api/conversations", { signal: controller.signal });
+        const response = await apiFetch("/api/conversations", { signal: controller.signal });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Your conversations could not be loaded.");
         setConversations(Array.isArray(data.conversations) ? data.conversations : []);
         setError("");
       } catch (loadError) {
         if (loadError.name !== "AbortError") {
-          console.error("Could not load conversations:", loadError);
+          logClientError("CONVERSATIONS_LOAD_FAILED", loadError);
           setError(loadError instanceof Error ? loadError.message : "Your conversations could not be loaded.");
         }
       } finally {
@@ -68,13 +70,13 @@ export default function MessageSidebar() {
       setIsSearching(true);
       setError("");
       try {
-        const response = await fetch(`/api/users?query=${encodeURIComponent(query.trim())}`, { signal: controller.signal });
+        const response = await apiFetch(`/api/users?query=${encodeURIComponent(query.trim())}`, { signal: controller.signal });
         const data = await response.json();
         if (!response.ok) throw new Error("People search is unavailable.");
         setResults(Array.isArray(data) ? data : []);
       } catch (searchError) {
         if (searchError.name !== "AbortError") {
-          console.error("Could not search for message recipients:", searchError);
+          logClientError("MESSAGE_RECIPIENT_SEARCH_FAILED", searchError);
           setError(searchError instanceof Error ? searchError.message : "People search is unavailable.");
         }
       } finally {
@@ -91,7 +93,7 @@ export default function MessageSidebar() {
   const startConversation = async (targetUserId) => {
     setError("");
     try {
-      const response = await fetch("/api/conversations", {
+      const response = await apiFetch("/api/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ targetUserId }),
@@ -101,7 +103,7 @@ export default function MessageSidebar() {
       if (!data.id) throw new Error("The new conversation did not return an ID.");
       router.push(`/chat/${data.id}`);
     } catch (startError) {
-      console.error("Could not start conversation:", startError);
+      logClientError("CONVERSATION_START_FAILED", startError);
       setError(startError instanceof Error ? startError.message : "Could not start this conversation.");
     }
   };
