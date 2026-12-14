@@ -4,6 +4,22 @@
 
 The application is now configured to use SQLite with Prisma 7 and the libSQL adapter.
 
+### Turso Production Schema
+
+The Prisma schema remains SQLite-compatible and is used by both local SQLite and
+Turso. Prisma CLI loads `.env.local` through `prisma.config.ts`. For Turso, do
+not use `prisma db push`; generate SQL from the schema and apply it with the
+Turso CLI:
+
+```powershell
+New-Item -ItemType Directory -Force .\prisma\migrations\20261214120000_init | Out-Null
+npx prisma migrate diff --from-empty --to-schema=prisma/schema.prisma --script --output=prisma\migrations\20261214120000_init\migration.sql
+cmd /c "turso db shell kitty-production < prisma\migrations\20261214120000_init\migration.sql"
+```
+
+The Turso CLI must already be authenticated. Review the generated SQL before
+applying it. These commands do not target or delete the local `dev.db`.
+
 ### Database Details
 - **Provider**: SQLite (via libSQL adapter)
 - **Database File**: `dev.db` (located in project root)
