@@ -1,6 +1,6 @@
 .viewport {
   position: fixed;
-  z-index: 2000;
+  z-index: 10001;
   inset-block-start: max(1rem, env(safe-area-inset-top));
   inset-inline-end: max(1rem, env(safe-area-inset-right));
   display: grid;
@@ -134,7 +134,8 @@
 
 @media (max-width: 480px) {
   .viewport {
-    inset-block-start: max(0.75rem, env(safe-area-inset-top));
+    inset-block-start: auto;
+    inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
     inset-inline: 0.75rem;
     width: auto;
   }

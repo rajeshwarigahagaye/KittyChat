@@ -20,6 +20,19 @@ cmd /c "turso db shell kitty-production < prisma\migrations\20261214120000_init\
 The Turso CLI must already be authenticated. Review the generated SQL before
 applying it. These commands do not target or delete the local `dev.db`.
 
+### Messaging Schema Update
+
+The message inbox adds attachment metadata and per-user read markers. Apply the
+additive migration to the target Turso database before deploying code that uses
+these fields:
+
+```powershell
+cmd /c "turso db shell kitty-production < prisma\migrations\20261217140000_message_read_attachments\migration.sql"
+```
+
+For a local SQLite database, use `npx prisma db push` with `DATABASE_URL` set to
+that local database. Do not run that command with the Turso URL.
+
 ### Database Details
 - **Provider**: SQLite (via libSQL adapter)
 - **Database File**: `dev.db` (located in project root)

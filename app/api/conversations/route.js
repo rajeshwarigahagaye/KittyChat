@@ -11,7 +11,11 @@ export async function GET() {
     const conversations = await prisma.conversation.findMany({
       where: { users: { some: { id: userId } } },
       include: {
-        users: { select: { id: true, username: true, imageUrl: true } },
+        users: { select: { id: true, username: true, imageUrl: true, bio: true } },
+        reads: {
+          where: { userId },
+          select: { lastReadAt: true },
+        },
         messages: {
           take: 1,
           orderBy: { createdAt: 'desc' },
@@ -21,14 +25,26 @@ export async function GET() {
       orderBy: { lastMessageAt: 'desc' },
     });
 
-    return NextResponse.json({
-      conversations: conversations.map((conversation) => ({
+    const conversationsWithUnread = await Promise.all(conversations.map(async (conversation) => {
+      const readAt = conversation.reads[0]?.lastReadAt || new Date(0);
+      const unreadCount = await prisma.message.count({
+        where: {
+          conversationId: conversation.id,
+          senderId: { not: userId },
+          createdAt: { gt: readAt },
+        },
+      });
+
+      return {
         id: conversation.id,
         user: conversation.users.find((participant) => participant.id !== userId),
         lastMessage: conversation.messages[0] || null,
         updatedAt: conversation.lastMessageAt,
-      })),
-    });
+        unreadCount,
+      };
+    }));
+
+    return NextResponse.json({ conversations: conversationsWithUnread });
   } catch (error) {
     logSafeError('CONVERSATIONS_GET_ERROR', error);
     return NextResponse.json({ error: 'Conversations could not be loaded.' }, { status: 500 });

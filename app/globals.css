@@ -6,6 +6,7 @@
 @import "../src/Common/Switcher/ComponentSwitcher.css";
 @import "../src/Common/Switcher/MainContent.css";
 @import "../src/modules/chat/Chat.css";
+@import "../src/modules/chat/MessageCenter.css";
 @import "../_pages/create/Create.css";
 @import "../_pages/notification/Notification.css";
 @import "../_pages/you/User.css";

@@ -7,7 +7,7 @@
   position: fixed;
   z-index: 1002;
   top: 0;
-  left: var(--brand-panel-width);
+  left: 0;
   display: flex;
   flex-direction: column;
   align-items: center;

@@ -15,7 +15,7 @@ export async function GET(request, { params }) {
     }
     const conversation = await prisma.conversation.findFirst({
       where: { id: conversationId, users: { some: { id: userId } } },
-      select: { id: true },
+      select: { id: true, users: { select: { id: true } } },
     });
     if (!conversation) return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
 
@@ -26,6 +26,13 @@ export async function GET(request, { params }) {
       return NextResponse.json({ error: "The message cursor is invalid." }, { status: 400 });
     }
 
+    const recipientId = conversation.users.find((participant) => participant.id !== userId)?.id;
+    const recipientRead = recipientId
+      ? await prisma.conversationRead.findUnique({
+          where: { conversationId_userId: { conversationId, userId: recipientId } },
+          select: { lastReadAt: true },
+        })
+      : null;
     const messages = await prisma.message.findMany({
       where: {
         conversationId,
@@ -36,7 +43,17 @@ export async function GET(request, { params }) {
       take: 100,
     });
 
-    return NextResponse.json({ messages: messages.reverse() });
+    return NextResponse.json({
+      messages: messages.reverse().map((message) => {
+        const { image, ...messageData } = message;
+        return {
+          ...messageData,
+          attachmentData: image,
+          read: message.senderId === userId
+            && Boolean(recipientRead && recipientRead.lastReadAt >= message.createdAt),
+        };
+      }),
+    });
   } catch (error) {
     logSafeError("CONVERSATION_MESSAGES_GET_ERROR", error);
     return NextResponse.json({ error: "Messages could not be loaded." }, { status: 500 });
@@ -54,10 +71,23 @@ export async function POST(request, { params }) {
     }
 
     let payload;
+    let attachment;
     try {
-      payload = await request.json();
+      if (request.headers.get("content-type")?.includes("multipart/form-data")) {
+        const formData = await request.formData();
+        const uploadedFile = formData.get("attachment");
+        payload = { body: formData.get("body") };
+        if (uploadedFile !== null) {
+          if (typeof uploadedFile === "string") {
+            return NextResponse.json({ error: "Choose a valid attachment." }, { status: 400 });
+          }
+          attachment = uploadedFile;
+        }
+      } else {
+        payload = await request.json();
+      }
     } catch {
-      return NextResponse.json({ error: "Please enter a message." }, { status: 400 });
+      return NextResponse.json({ error: "Please enter a message or choose an attachment." }, { status: 400 });
     }
 
     const body = typeof payload?.body === "string"
@@ -65,9 +95,28 @@ export async function POST(request, { params }) {
       : typeof payload?.text === "string"
         ? payload.text.trim()
         : "";
-    if (!body) return NextResponse.json({ error: "Message cannot be empty." }, { status: 400 });
+    if (!body && !attachment) return NextResponse.json({ error: "Message cannot be empty." }, { status: 400 });
     if (body.length > 5000) {
       return NextResponse.json({ error: "Messages must be 5000 characters or fewer." }, { status: 400 });
+    }
+    let attachmentData = null;
+    if (attachment) {
+      const allowedTypes = new Set([
+        "image/jpeg",
+        "image/png",
+        "image/gif",
+        "image/webp",
+        "application/pdf",
+        "text/plain",
+      ]);
+      if (!attachment.size || attachment.size > 2 * 1024 * 1024 || !allowedTypes.has(attachment.type)) {
+        return NextResponse.json(
+          { error: "Choose a JPG, PNG, GIF, WebP, PDF, or text file smaller than 2 MB." },
+          { status: 400 }
+        );
+      }
+      const bytes = Buffer.from(await attachment.arrayBuffer());
+      attachmentData = `data:${attachment.type};base64,${bytes.toString("base64")}`;
     }
 
     const conversation = await prisma.conversation.findFirst({
@@ -81,7 +130,10 @@ export async function POST(request, { params }) {
     const message = await prisma.$transaction(async (transaction) => {
       const savedMessage = await transaction.message.create({
         data: {
-          body,
+          body: body || null,
+          image: attachmentData,
+          attachmentName: attachment?.name || null,
+          attachmentType: attachment?.type || null,
           conversationId: conversation.id,
           senderId: userId,
         },
@@ -98,6 +150,9 @@ export async function POST(request, { params }) {
       id: message.id,
       text: body,
       body,
+      attachmentData: message.image,
+      attachmentName: message.attachmentName,
+      attachmentType: message.attachmentType,
       userId,
       senderId: userId,
       userImage: message.sender.imageUrl || "",
@@ -107,7 +162,9 @@ export async function POST(request, { params }) {
 
     let realtime = true;
     try {
-      await pusherServer.trigger(`private-chat-${conversationId}`, "new-message", messagePayload);
+      const realtimePayload = { ...messagePayload };
+      delete realtimePayload.attachmentData;
+      await pusherServer.trigger(`private-chat-${conversationId}`, "new-message", realtimePayload);
     } catch (error) {
       realtime = false;
       logSafeError("CONVERSATION_LIVE_DELIVERY_FAILED", error, { endpoint: "messages POST" });

@@ -27,21 +27,24 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Invalid authorization request.' }, { status: 400 });
     }
 
+    const isOnlinePresence = channelName === 'presence-online';
     const match = /^(private|presence)-chat-(.+)$/.exec(channelName);
-    if (!match) {
+    if (!isOnlinePresence && !match) {
       return NextResponse.json({ error: 'Channel access denied.' }, { status: 403 });
     }
 
-    const conversationId = match[2];
-    const conversation = await prisma.conversation.findFirst({
-      where: {
-        id: conversationId,
-        users: { some: { id: userId } },
-      },
-      select: { id: true },
-    });
-    if (!conversation) {
-      return NextResponse.json({ error: 'Channel access denied.' }, { status: 403 });
+    if (match) {
+      const conversationId = match[2];
+      const conversation = await prisma.conversation.findFirst({
+        where: {
+          id: conversationId,
+          users: { some: { id: userId } },
+        },
+        select: { id: true },
+      });
+      if (!conversation) {
+        return NextResponse.json({ error: 'Channel access denied.' }, { status: 403 });
+      }
     }
 
     const user = await currentUser();
